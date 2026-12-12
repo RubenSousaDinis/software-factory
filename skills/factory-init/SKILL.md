@@ -63,7 +63,7 @@ If there is a GitHub remote, run for each label (`--force` makes it idempotent):
 gh label create feature          --color 1f6feb --description "A PRD-backed feature (CPO)" --force
 gh label create ready-for-build  --color 0e8a16 --description "Specified; the CTO can take it" --force
 gh label create in-progress      --color fbca04 --description "The CTO has it in a PR" --force
-gh label create needs-acceptance --color d93f0b --description "Merged; the CPO checks it in a browser" --force
+gh label create needs-acceptance --color d93f0b --description "Merged; the CPO checks it as a user would" --force
 gh label create shipped          --color 5319e7 --description "Accepted by the CPO" --force
 gh label create bug              --color b60205 --description "Something is broken" --force
 gh label create marketing        --color c5def5 --description "The CMO's queue" --force
