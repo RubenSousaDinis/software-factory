@@ -23,7 +23,7 @@ Start a leader with `claude --agent software-factory:cpo` (or `cto`, `cmo`).
 
 1. CPO writes a PRD and an issue: `feature` → `ready-for-build`.
 2. CTO plans it: `in-progress`, briefs engineers, reviews, merges → `needs-acceptance`.
-3. CPO walks the flow in a browser: `shipped` (closed) or back to `ready-for-build` with the reason.
+3. CPO walks the flow through the product's interface ({{ACCEPTANCE_SURFACE}}): `shipped` (closed) or back to `ready-for-build` with the reason.
 4. CMO turns `shipped` issues into the changelog and drafts.
 - `bug`: anyone files; the CPO prioritises, the CTO fixes.
 - `marketing`: the CMO's queue.

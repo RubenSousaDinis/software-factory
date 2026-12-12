@@ -47,6 +47,7 @@ Copy every file under `templates/` into the repo at the same relative path, then
 | `{{CEO_RESERVED}}` | "spending above the caps, accounts, anything public (posts, repo visibility, launches)" plus "merging 🔴 PRs" if answer 2 says so |
 | `{{MONEY_RULES}}` | answer 3 as bullets |
 | `{{STACK}}` | language, framework, package manager, test runner, linter, database, hosting, from the repo; "not decided yet: the CTO proposes it in `docs/plan.md`" if empty |
+| `{{ACCEPTANCE_SURFACE}}` | how a user meets the product, inferred from the repo: "a browser at 360 and 1280 px" for a web app, "the terminal" for a CLI, "real HTTP requests" for an API, or a combination |
 | `{{PROJECT_RULES}}` | project-specific hard rules the user mentioned (as `- ` bullets), else delete the line |
 | `{{LESSON_SECTION}}` | if lessons: `6. **📚 Lesson**: the concept, what was built, what was measured (including what lost), pitfalls, an exercise. It also lands as docs/lessons/NN-topic.md.`; else delete the line |
 

@@ -15,7 +15,7 @@ own session, coordinate through GitHub issues; the people they lead do the work 
 
 | Agent | Model | Job |
 |---|---|---|
-| `cpo` | Fable, high | Users, PRDs with acceptance criteria, priorities; checks every merged feature in a real browser |
+| `cpo` | Fable, high | Users, PRDs with acceptance criteria, priorities; checks every merged feature the way a user would |
 | `cto` | Fable, high | Technical plan, briefs, code review on evidence, merges |
 | `cmo` | Opus 5.5, high | Positioning, README and landing copy, launch plan, drafts in your voice; never publishes |
 | `designer` | Fable, high | Research and HTML mocks for the CPO's PRDs |
@@ -46,7 +46,7 @@ The first project built with it: [jobs-rag](https://github.com/RubenSousaDinis/j
 ## Requirements
 
 Claude Code with access to the models above (or edit `model:` in `agents/*.md`), the GitHub CLI (`gh`)
-signed in, and Playwright for the CPO's acceptance checks and the designer's screenshots.
+signed in, and Playwright for web projects (the CPO's acceptance checks and the designer's screenshots).
 
 ## License
 

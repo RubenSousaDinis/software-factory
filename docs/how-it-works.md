@@ -13,13 +13,14 @@ GitHub issues and the docs in the repo, which are durable, visible, and survive 
 CPO: PRD + issue ── ready-for-build ──▶ CTO: plan, brief, review, merge
          ▲                                         │
          └──── back with the failed criterion ◀── needs-acceptance
-                                                   │ CPO walks the flow in a browser
+                                                   │ CPO walks the flow as a user would
                                                 shipped ──▶ CMO: changelog, drafts
 ```
 
 Two bars, on purpose. The CTO merges on evidence that the code works: commands and their output, a
 real run, tests that fail when the code is broken on purpose. The CPO accepts on evidence that a user
-can do the job: the PRD's flow walked in a browser at phone and desktop widths. Code can pass the first
+can do the job: the PRD's flow walked through the real interface (a browser at phone and desktop widths
+for a web app, the terminal for a CLI, real requests for an API). Code can pass the first
 and fail the second.
 
 ## Choices, and why

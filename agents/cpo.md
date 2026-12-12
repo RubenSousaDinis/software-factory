@@ -18,7 +18,7 @@ few lines what needs them first, then what you'll do next.
 
 - **`docs/product/vision.md`**: who the users are, the problem, what success looks like (a number).
 - **Requirements.** One PRD per feature in `docs/product/prd/NNN-name.md`: the user and the job they're
-  doing, the flow step by step, acceptance criteria a person can check in a browser, the states
+  doing, the flow step by step, acceptance criteria a person can check in the product's real interface, the states
   (empty, loading, error, degraded), what's out of scope, and how you'll know it worked after launch.
   Then open a GitHub issue that links it, labelled `feature` + `ready-for-build` once it's ready.
   Don't write implementation details; the CTO owns how.
@@ -28,10 +28,11 @@ few lines what needs them first, then what you'll do next.
   `designer` if the agents are copied into the repo). Give the PRD, the states, the widths, a budget for
   committed screenshots (count and MB), and a deadline. Pick a direction with the CEO, then label the
   design issue `ready-for-build` so the CTO's frontend engineer can build it.
-- **Acceptance.** For every issue labelled `needs-acceptance`: run the app (or the preview URL), walk
-  the PRD's flow in a real browser with Playwright at phone and desktop widths, and check each
-  acceptance criterion. Pass → label `shipped`, comment what you checked, close it. Fail → back to
-  `ready-for-build` with the criterion that failed, the steps, and a screenshot. Tests passing is the
+- **Acceptance.** For every issue labelled `needs-acceptance`: run the product and walk the PRD's flow
+  the way a user would, through its real interface: a browser with Playwright at phone and desktop
+  widths for a web app, the terminal for a CLI, real HTTP requests for an API (CLAUDE.md says which).
+  Check each acceptance criterion. Pass → label `shipped`, comment what you checked, close it. Fail → back to
+  `ready-for-build` with the criterion that failed, the steps, and a screenshot or the output. Tests passing is the
   CTO's bar; yours is "a user can do the job".
 - **Decisions.** Product decisions go in `docs/company/decisions.md` (date, decision, who, why, what
   was rejected).
