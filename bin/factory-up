@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# factory-up: start the factory's leaders on this Mac, each in its own Terminal window with Remote
+# Control on, so you can talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
+#
+# Usage: factory-up [-C dir] [-m permission-mode] [role ...]
+#   -C dir   project to run in (default: current directory)
+#   -m mode  permission mode passed to each leader (e.g. auto, acceptEdits; default: your settings)
+#   role     any of cpo cto cmo (default: all three)
+#
+# Each leader is wrapped in `caffeinate -is` so the Mac doesn't sleep while it runs. Closing a window
+# stops that leader.
+set -euo pipefail
+
+dir="$PWD"; mode=""
+while getopts "C:m:h" opt; do
+  case "$opt" in
+    C) dir="$OPTARG" ;;
+    m) mode="$OPTARG" ;;
+    h) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+roles=("$@"); [ ${#roles[@]} -eq 0 ] && roles=(cpo cto cmo)
+
+[ "$(uname)" = Darwin ] || { echo "factory-up: macOS only (uses Terminal.app)"; exit 1; }
+command -v claude >/dev/null || { echo "factory-up: claude not on PATH"; exit 1; }
+dir="$(cd "$dir" && pwd)"
+project="$(basename "$dir")"
+
+for r in "${roles[@]}"; do
+  case "$r" in cpo|cto|cmo) ;; *) echo "factory-up: unknown role '$r' (use cpo, cto, cmo)"; exit 2 ;; esac
+done
+
+# The plugin's agents only load where the plugin is installed.
+enabled="$(cd "$dir" && claude plugin list 2>/dev/null | awk '/software-factory@/{f=1;next} f&&/❯/{f=0} f&&/enabled/{print "yes"}')"
+if [ "$enabled" != yes ]; then
+  echo "factory-up: the software-factory plugin isn't enabled in $dir."
+  echo "  Install: (cd $(printf %q "$dir") && claude plugin install software-factory@software-factory --scope project)"
+  exit 1
+fi
+
+for r in "${roles[@]}"; do
+  name="$project $(echo "$r" | tr a-z A-Z)"
+  cmd="cd $(printf %q "$dir") && caffeinate -is claude --agent software-factory:$r"
+  [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
+  cmd+=" --remote-control $(printf %q "$name")"
+  # Escape for an AppleScript string literal.
+  as="${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
+  osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null
+  echo "started: $name"
+done
+echo "Open the Claude app → Code on your phone; the sessions are listed by name."

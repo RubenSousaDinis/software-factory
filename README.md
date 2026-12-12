@@ -26,6 +26,21 @@ you didn't ask for, each backed by evidence (your data, sources with links, or r
 such) and a confidence. If you overrule them, they commit and log their dissent in
 `docs/company/decisions.md`.
 
+## Talk to the leaders from your phone
+
+`bin/factory-up` opens each leader on your Mac in its own Terminal window with Remote Control on.
+Then open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
+
+```bash
+ln -s ~/path/to/software-factory/bin/factory-up ~/.local/bin/factory-up   # once
+cd ~/Code/my-project
+factory-up                 # all three leaders
+factory-up -m auto cto     # just the CTO, in auto permission mode
+```
+
+The Mac must stay on (the script keeps it awake with `caffeinate` while leaders run). Closing a window
+stops that leader. The first run asks macOS to let your terminal control Terminal: allow it.
+
 ## Install
 
 ```bash
