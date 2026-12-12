@@ -22,14 +22,17 @@ The templates are in `templates/` next to this file.
   existing files, leave them and say so.
 - Read the README, the dependency manifests and any spec to pre-fill the answers below.
 
-## 2. Ask (one AskUserQuestion round; offer recommended defaults)
+## 2. Ask (one AskUserQuestion round, at most 4 questions per round; offer recommended defaults)
 
 1. **Project name and one line** on what it is (pre-filled from the README if there is one).
 2. **Who merges.** Recommended: "The CTO merges every PR, 🔴 included, when the evidence proves it
    works, and rejects it otherwise." Alternative: "The CTO merges 🟢/🟡; the CEO merges 🔴."
 3. **Money.** Recommended: "Free tiers only; paid APIs only from included credits, with a monthly cap
    of $__." Alternative: a monthly budget per leader.
-4. **Lessons.** Does each PR carry a lesson for a public learning resource (`docs/lessons/NN-topic.md`)?
+4. **The goal.** What success means for this product, so the leaders can rank work and push back.
+   Options: "Revenue: first paying user by <date>", "Users: N weekly active users by <date>",
+   "Portfolio / learning: shipped and public by <date>". Recommended: ask for a date and one number.
+5. **Lessons.** Does each PR carry a lesson for a public learning resource (`docs/lessons/NN-topic.md`)?
    Default: no.
 
 Infer the stack from the repo; ask only if there's nothing to infer from. Anything the user doesn't
@@ -44,12 +47,13 @@ Copy every file under `templates/` into the repo at the same relative path, then
 | `{{PROJECT_NAME}}`, `{{ONE_LINE}}` | answer 1 |
 | `{{CEO_NAME}}` | the user's first name from `git config user.name` |
 | `{{MERGE_RULE}}` | answer 2, word for word |
+| `{{GOAL}}` | answer 4, as one sentence with the number and the date |
 | `{{CEO_RESERVED}}` | "spending above the caps, accounts, anything public (posts, repo visibility, launches)" plus "merging 🔴 PRs" if answer 2 says so |
 | `{{MONEY_RULES}}` | answer 3 as bullets |
 | `{{STACK}}` | language, framework, package manager, test runner, linter, database, hosting, from the repo; "not decided yet: the CTO proposes it in `docs/plan.md`" if empty |
 | `{{ACCEPTANCE_SURFACE}}` | how a user meets the product, inferred from the repo: "a browser at 360 and 1280 px" for a web app, "the terminal" for a CLI, "real HTTP requests" for an API, or a combination |
 | `{{PROJECT_RULES}}` | project-specific hard rules the user mentioned (as `- ` bullets), else delete the line |
-| `{{LESSON_SECTION}}` | if lessons: `6. **📚 Lesson**: the concept, what was built, what was measured (including what lost), pitfalls, an exercise. It also lands as docs/lessons/NN-topic.md.`; else delete the line |
+| `{{LESSON_SECTION}}` | if lessons (answer 5): `6. **📚 Lesson**: the concept, what was built, what was measured (including what lost), pitfalls, an exercise. It also lands as docs/lessons/NN-topic.md.`; else delete the line |
 
 No placeholder may survive: `grep -n '{{' CLAUDE.md` must print nothing.
 

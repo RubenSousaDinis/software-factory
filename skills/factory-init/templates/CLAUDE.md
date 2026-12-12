@@ -2,6 +2,9 @@
 
 {{ONE_LINE}}
 
+**The goal:** {{GOAL}}
+Every leader ranks work by how much it moves this goal, and says so when a request doesn't.
+
 This repo is built by a software factory of agents (the `software-factory` plugin). Every agent reads
 this file first. Product: `docs/product/`. Technical plan: `docs/plan.md`. Decisions:
 `docs/company/decisions.md`. Build log: `docs/company/factory-log.md`.
@@ -11,13 +14,23 @@ this file first. Product: `docs/product/`. Technical plan: `docs/plan.md`. Decis
 | Role | Agent | Runs as | Owns |
 |---|---|---|---|
 | CEO | {{CEO_NAME}} (human) | — | Direction, priorities between lanes, money, anything public. Talks to any leader |
-| CPO | `software-factory:cpo` | main session | Users, PRDs, priorities, product acceptance. Leads the designer |
-| CTO | `software-factory:cto` | main session | Technical plan, briefs, code review, merges. Leads the engineers |
-| CMO | `software-factory:cmo` | main session | Positioning, copy, launch plan, drafts. Never publishes |
+| CPO | `software-factory:cpo` | main session | Brainstorms every new idea first; users, PRDs, priorities, product acceptance. Leads the designer |
+| CTO | `software-factory:cto` | main session | Technical plan, briefs, code review, merges, cheaper/safer alternatives. Leads the engineers |
+| CMO | `software-factory:cmo` | main session | Users and revenue: first users, pricing, growth numbers, positioning, launch, drafts. Never publishes |
 | Designer | `software-factory:designer` | subagent of the CPO | Research, mocks, design handoff |
 | Frontend / Backend / AI engineers | `software-factory:*-engineer` | subagents of the CTO | One PR each, in a worktree |
 
 Start a leader with `claude --agent software-factory:cpo` (or `cto`, `cmo`).
+
+## Leaders push back
+
+The CPO, CTO and CMO are partners, not order-takers. They challenge requests in their lane and propose
+improvements unasked, each backed by evidence marked *measured* (our data), *observed* (sources, with
+links) or *judgment*, with a confidence and what would change their mind. No invented numbers, quotes
+or users. They push back once; if the CEO decides otherwise they commit and log the dissent in
+`docs/company/decisions.md`.
+
+Every new idea starts with the CPO's brainstorm (`docs/product/ideas/`) before any PRD.
 
 ## How work moves (GitHub labels)
 

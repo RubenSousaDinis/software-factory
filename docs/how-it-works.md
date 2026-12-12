@@ -7,6 +7,30 @@ be its own session: the CPO leads the designer, the CTO leads the engineers. The
 so the CEO can talk to it directly. The leaders never call each other; they hand work over through
 GitHub issues and the docs in the repo, which are durable, visible, and survive a session ending.
 
+## Partners, not order-takers
+
+A team that does whatever the CEO says is only as good as the CEO's first idea. So each leader is told
+to check every request in its lane, to propose at least one improvement per session, and to back both
+with evidence in a fixed shape: claim, evidence marked *measured* / *observed* / *judgment*, confidence
+and what would change its mind, and the cost of being wrong both ways. Inventing numbers or users is
+forbidden, and "no evidence yet, here's the cheapest way to get it" is an acceptable answer.
+
+Pushback happens once. If the CEO decides otherwise, the leader commits and writes its dissent in the
+decision log, and only reopens it with new evidence. That keeps disagreement useful without stalling.
+
+- **The CPO** opens every new idea with a brainstorm before any PRD: the problem, evidence it's real,
+  3–5 options (including ones that test the idea without building it), one digest with the same
+  skeleton per option, and a recommendation for what to build first. It's saved in
+  `docs/product/ideas/`.
+- **The CTO** prices risk and cost, and offers a cheaper version that tests the same assumption when a
+  PRD is expensive.
+- **The CMO** pushes for users and revenue from day one: who would pay and what they pay today, a
+  first-10-users list for the CEO to contact, a pricing proposal, and a funnel in
+  `docs/marketing/growth.md` with weekly targets. If the goal isn't revenue, it pushes the goal's
+  number just as hard.
+
+All three rank work against **the goal** in `CLAUDE.md`, which `/factory-init` asks for.
+
 ## The hand-off
 
 ```

@@ -7,7 +7,7 @@ own session, coordinate through GitHub issues; the people they lead do the work 
                       CEO (you)
           ┌──────────────┼──────────────┐
          CPO            CTO            CMO
-   what & is it good   how it's built   who hears about it
+  what to build first  how it's built   users & revenue
        │           ┌─────┼─────┐
     Designer   Frontend Backend  AI
                engineer engineer engineer
@@ -15,11 +15,16 @@ own session, coordinate through GitHub issues; the people they lead do the work 
 
 | Agent | Model | Job |
 |---|---|---|
-| `cpo` | Fable, high | Users, PRDs with acceptance criteria, priorities; checks every merged feature the way a user would |
-| `cto` | Fable, high | Technical plan, briefs, code review on evidence, merges |
-| `cmo` | Opus 5.5, high | Positioning, README and landing copy, launch plan, drafts in your voice; never publishes |
+| `cpo` | Fable, high | Brainstorms every new idea with you before anything is built; PRDs, priorities; checks every merged feature the way a user would |
+| `cto` | Fable, high | Technical plan, briefs, code review on evidence, merges; proposes cheaper and safer ways to build |
+| `cmo` | Opus 5.5, high | Pushes for users and revenue: first users, pricing, growth numbers, positioning, launch, drafts in your voice; never publishes |
 | `designer` | Fable, high | Research and HTML mocks for the CPO's PRDs |
 | `frontend-engineer`, `backend-engineer`, `ai-engineer` | Opus 5.5, medium | One PR each, in its own worktree |
+
+The three leaders are partners, not order-takers: they push back on requests and propose improvements
+you didn't ask for, each backed by evidence (your data, sources with links, or reasoning labelled as
+such) and a confidence. If you overrule them, they commit and log their dissent in
+`docs/company/decisions.md`.
 
 ## Install
 
