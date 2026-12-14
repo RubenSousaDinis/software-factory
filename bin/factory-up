@@ -37,7 +37,7 @@ for r in "${roles[@]}"; do
 done
 
 # The plugin's agents only load where the plugin is installed.
-enabled="$(cd "$dir" && claude plugin list 2>/dev/null | awk '/software-factory@/{f=1;next} f&&/❯/{f=0} f&&/enabled/{print "yes"}')"
+enabled="$(cd "$dir" && claude plugin list 2>/dev/null | awk '/software-factory@/{f=1;next} f&&/❯/{f=0} f&&/enabled/{print "yes"; exit}')"
 if [ "$enabled" != yes ]; then
   echo "factory-up: the software-factory plugin isn't enabled in $dir."
   echo "  Install: (cd $(printf %q "$dir") && claude plugin install software-factory@software-factory --scope project)"
