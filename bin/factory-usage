@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""factory-usage: tokens the factory spent in a project, by model and by role, from Claude Code's
+local transcripts (~/.claude/projects). Nothing leaves this machine.
+
+Usage: factory-usage [project-dir] [--since YYYY-MM-DD]
+
+"context" is input re-read on each turn (cache reads + new input); it's what long sessions burn.
+"""
+import collections, datetime, glob, json, os, re, sys
+
+args = sys.argv[1:]
+since = None
+if "--since" in args:
+    i = args.index("--since"); since = args[i + 1]; del args[i:i + 2]
+if args and args[0] in ("-h", "--help"):
+    print(__doc__); sys.exit(0)
+proj = os.path.realpath(args[0] if args else os.getcwd())
+key = re.sub(r"[^A-Za-z0-9]", "-", proj)
+dirs = [d for d in glob.glob(os.path.expanduser("~/.claude/projects/*")) if os.path.basename(d).startswith(key)]
+if not dirs:
+    sys.exit(f"factory-usage: no transcripts for {proj}")
+
+def role_of(path):
+    meta = path[:-6] + ".meta.json"
+    if os.path.exists(meta):
+        try: return json.load(open(meta)).get("agentType") or "subagent"
+        except Exception: return "subagent"
+    return "leader (main session)"
+
+by_model = collections.defaultdict(collections.Counter)
+by_role = collections.defaultdict(collections.Counter)
+sessions = []
+for d in dirs:
+    for f in glob.glob(d + "/**/*.jsonl", recursive=True):
+        seen, tot, first, ctx_max = set(), collections.Counter(), None, 0
+        for line in open(f, errors="ignore"):
+            try: e = json.loads(line)
+            except ValueError: continue
+            if since and (e.get("timestamp") or "9")[:10] < since: continue
+            m = e.get("message") or {}
+            if first is None and e.get("type") == "user":
+                c = m.get("content"); first = (c if isinstance(c, str) else "")[:60]
+            u = m.get("usage")
+            if e.get("type") != "assistant" or not u or m.get("id") in seen: continue
+            seen.add(m.get("id"))
+            ctx = u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+            out = u.get("output_tokens", 0); model = m.get("model", "?")
+            if model.startswith("<"): continue
+            ctx_max = max(ctx_max, ctx)
+            for c in (by_model[model], by_role[role_of(f)], tot):
+                c["context"] += ctx; c["out"] += out; c["turns"] += 1
+        if tot["turns"]:
+            sessions.append((tot["context"], tot, role_of(f), ctx_max, first or ""))
+
+M = lambda n: f"{n / 1e6:8.1f}M"
+print(f"Project: {proj}" + (f"  (since {since})" if since else ""))
+print("\nBy model"); print(f"  {'model':24}{'turns':>7}{'context':>10}{'output':>10}")
+for k, c in sorted(by_model.items(), key=lambda kv: -kv[1]["context"]):
+    print(f"  {k:24}{c['turns']:7}{M(c['context'])}{M(c['out'])}")
+print("\nBy role"); print(f"  {'role':24}{'turns':>7}{'context':>10}{'output':>10}{'ctx/turn':>10}")
+for k, c in sorted(by_role.items(), key=lambda kv: -kv[1]["context"]):
+    print(f"  {k:24}{c['turns']:7}{M(c['context'])}{M(c['out'])}{c['context'] // max(c['turns'], 1) // 1000:8}k")
+print("\nBiggest sessions")
+for ctx, t, role, mx, first in sorted(sessions, reverse=True)[:8]:
+    print(f"  {M(ctx)} {t['turns']:5} turns  max ctx {mx // 1000:4}k  {role:22} {first!r}")

@@ -88,6 +88,6 @@ plugin into `.claude/agents/` and tell the user to start leaders as `claude --ag
 ## 7. Tell the user
 
 - What was written, what was skipped because it existed, and which defaults were assumed.
-- How to start: `claude --agent software-factory:cpo` to define the product, then the CTO to build and
+- How to start: `factory-up` (all three leaders, reachable from the phone) or `claude --agent software-factory:cpo` to define the product, then the CTO to build and
   the CMO to plan the launch. Suggest starting with the CPO: there's nothing to build until
   `docs/product/vision.md` and a first PRD exist.

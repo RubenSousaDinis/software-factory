@@ -49,10 +49,17 @@ and fail the second.
 
 ## Choices, and why
 
-- **Judgment on the strongest model, execution on a faster one.** Planning, reviewing, product and
-  design are open-ended (Fable, high effort). Implementing a written brief with acceptance criteria is
-  well-scoped (Opus, medium). The CMO writes on Opus at high effort to keep Fable usage for the roles
-  that review others' work.
+- **Opus everywhere, effort where judgment is.** The CTO and CPO run at high effort; the CMO,
+  designer and engineers at medium. Fable is opt-in per session (`factory-up -M fable cto`) for a hard
+  plan or review. The first project ran its leaders and designer on Fable and used the whole weekly
+  Fable allowance in two days: 55% in one long CTO session, 41% in the designer.
+- **Tokens are mostly context, not output.** Every turn re-reads the conversation: on the first
+  project, ~1.1B tokens of context against ~7M of output. So leaders delegate reading, read narrowly,
+  never fork, and restart from a short state file (`docs/company/state/<role>.md`) after two finished
+  units of work. Briefs name the files to start from and cap the work at ~150 tool calls.
+  `factory-usage` shows where a project's tokens went.
+- **Short chats.** Leaders write to the CEO in four parts (Needs you, Done, Why, Next), with no
+  commands, logs or narration: the evidence is in the PRs and the factory log.
 - **Evidence over trust.** Agents write confident summaries whether or not the code works. Nothing
   merges on a claim.
 - **Budgets in every brief.** API spend, committed file size and external requests. An unbounded brief

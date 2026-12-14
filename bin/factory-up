@@ -2,21 +2,25 @@
 # factory-up: start the factory's leaders on this Mac, each in its own Terminal window with Remote
 # Control on, so you can talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
 #
-# Usage: factory-up [-C dir] [-m permission-mode] [role ...]
-#   -C dir   project to run in (default: current directory)
-#   -m mode  permission mode passed to each leader (e.g. auto, acceptEdits; default: your settings)
-#   role     any of cpo cto cmo (default: all three)
+# Usage: factory-up [-C dir] [-m permission-mode] [-M model] [-r] [role ...]
+#   -C dir    project to run in (default: current directory)
+#   -m mode   permission mode for each leader (e.g. auto, acceptEdits; default: your settings)
+#   -M model  model override, e.g. fable for a hard planning session (default: the agent's, Opus)
+#   -r        restart: stop the running leader(s) first, so they start fresh from their state file
+#   role      any of cpo cto cmo (default: all three)
 #
 # Each leader is wrapped in `caffeinate -is` so the Mac doesn't sleep while it runs. Closing a window
 # stops that leader.
 set -euo pipefail
 
-dir="$PWD"; mode=""
-while getopts "C:m:h" opt; do
+dir="$PWD"; mode=""; model=""; restart=0
+while getopts "C:m:M:rh" opt; do
   case "$opt" in
     C) dir="$OPTARG" ;;
     m) mode="$OPTARG" ;;
-    h) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    M) model="$OPTARG" ;;
+    r) restart=1 ;;
+    h) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
 done
@@ -42,8 +46,19 @@ fi
 
 for r in "${roles[@]}"; do
   name="$project $(echo "$r" | tr a-z A-Z)"
+  if [ "$restart" = 1 ]; then
+    # Match on the session name so only this project's leader is stopped.
+    if pkill -f -- "--agent software-factory:$r.*--remote-control $(printf %q "$name")"; then
+      echo "stopped: $name"; sleep 2
+    fi
+  fi
+done
+
+for r in "${roles[@]}"; do
+  name="$project $(echo "$r" | tr a-z A-Z)"
   cmd="cd $(printf %q "$dir") && caffeinate -is claude --agent software-factory:$r"
   [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
+  [ -n "$model" ] && cmd+=" --model $(printf %q "$model")"
   cmd+=" --remote-control $(printf %q "$name")"
   # Escape for an AppleScript string literal.
   as="${cmd//\\/\\\\}"; as="${as//\"/\\\"}"

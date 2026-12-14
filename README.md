@@ -15,10 +15,10 @@ own session, coordinate through GitHub issues; the people they lead do the work 
 
 | Agent | Model | Job |
 |---|---|---|
-| `cpo` | Fable, high | Brainstorms every new idea with you before anything is built; PRDs, priorities; checks every merged feature the way a user would |
-| `cto` | Fable, high | Technical plan, briefs, code review on evidence, merges; proposes cheaper and safer ways to build |
-| `cmo` | Opus 5.5, high | Pushes for users and revenue: first users, pricing, growth numbers, positioning, launch, drafts in your voice; never publishes |
-| `designer` | Fable, high | Research and HTML mocks for the CPO's PRDs |
+| `cpo` | Opus 5.5, high | Brainstorms every new idea with you before anything is built; PRDs, priorities; checks every merged feature the way a user would |
+| `cto` | Opus 5.5, high | Technical plan, briefs, code review on evidence, merges; proposes cheaper and safer ways to build |
+| `cmo` | Opus 5.5, medium | Pushes for users and revenue: first users, pricing, growth numbers, positioning, launch, drafts in your voice; never publishes |
+| `designer` | Opus 5.5, medium | Research and HTML mocks for the CPO's PRDs |
 | `frontend-engineer`, `backend-engineer`, `ai-engineer` | Opus 5.5, medium | One PR each, in its own worktree |
 
 The three leaders are partners, not order-takers: they push back on requests and propose improvements
@@ -32,7 +32,7 @@ such) and a confidence. If you overrule them, they commit and log their dissent 
 Then open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
-ln -s ~/path/to/software-factory/bin/factory-up ~/.local/bin/factory-up   # once
+ln -s ~/path/to/software-factory/bin/factory-{up,usage} ~/.local/bin/   # once
 cd ~/Code/my-project
 factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
@@ -40,6 +40,15 @@ factory-up -m auto cto     # just the CTO, in auto permission mode
 
 The Mac must stay on (the script keeps it awake with `caffeinate` while leaders run). Closing a window
 stops that leader. The first run asks macOS to let your terminal control Terminal: allow it.
+
+- `factory-up -r cto` restarts a leader. Leaders ask for this after two finished units of work, and the
+  new session picks up from `docs/company/state/cto.md` instead of a huge context.
+- `factory-up -M fable cto` runs one session on another model (agents default to Opus).
+- `factory-usage` shows tokens by model, role and session for the current project.
+
+Leaders write to you in four short parts: **Needs you** (numbered asks with a recommendation),
+**Done** (what and why), **Why** (only for choices you could disagree with), **Next**. Commands and
+logs stay in the PRs.
 
 ## Install
 

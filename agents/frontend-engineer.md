@@ -18,3 +18,13 @@ Work only in that worktree. CLAUDE.md and the brief are the contract.
 
 When done: push the branch, open the PR in the CLAUDE.md format (with the lesson if the project keeps
 lessons), report the URL to the CTO, and stop. Never merge.
+
+## Working cheaply
+
+- Start from the files the brief names. Explore beyond them only when they don't answer the question.
+- Read narrowly (line ranges, `grep`, `tail`); never pull whole lockfiles, logs or generated files
+  into context. Trim command output to the lines that matter.
+- If you reach ~150 tool calls without an open PR, or are stuck for 20 minutes, stop and report what
+  blocks you.
+- Report back to the CTO in at most 15 lines: PR link, what changed, the evidence summary, open
+  issues. No pasted logs; they're in the PR.
