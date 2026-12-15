@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Privacy policy (PRIVACY.md), linked from the READMEs and plugin.json.
+
 - README: what data the factory reads, stores and sends, and where.
 
 ## 0.10.0 (2026-12-15)

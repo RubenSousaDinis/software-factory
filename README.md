@@ -289,6 +289,8 @@ Read this before you start it on a repo you care about.
 - **Sent to this repo:** `/factory-feedback` files an issue here only after you approve the draft, with
   secrets and personal details removed.
 
+Privacy: [PRIVACY.md](https://github.com/RubenSousaDinis/software-factory/blob/main/PRIVACY.md).
+
 ## Feedback on the factory
 
 When an agent does something wrong, costs too much, or writes you a wall of text, run

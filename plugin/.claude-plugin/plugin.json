@@ -17,5 +17,6 @@
   ],
   "repository": "https://github.com/RubenSousaDinis/software-factory",
   "homepage": "https://github.com/RubenSousaDinis/software-factory",
-  "icon": ".claude-plugin/icon.png"
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/RubenSousaDinis/software-factory/blob/main/PRIVACY.md"
 }

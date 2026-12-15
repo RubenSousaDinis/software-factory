@@ -26,3 +26,5 @@ your machine: https://github.com/RubenSousaDinis/software-factory
 - **Sent to websites:** research fetches public pages and runs web searches.
 - **Sent to this repo:** `/factory-feedback` files an issue here only after you approve the draft, with
   secrets and personal details removed.
+
+Privacy: [PRIVACY.md](https://github.com/RubenSousaDinis/software-factory/blob/main/PRIVACY.md).
