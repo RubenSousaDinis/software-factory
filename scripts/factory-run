@@ -19,6 +19,16 @@
 # a cycle fails, or the cycle cap is reached. Log: .claude/factory-run.log (gitignored folder).
 set -uo pipefail
 
+# Keep the machine awake for the whole run: caffeinate on macOS, systemd-inhibit on Linux when it's
+# allowed. Without either, it runs anyway.
+if [ -z "${FACTORY_AWAKE:-}" ]; then
+  export FACTORY_AWAKE=1
+  if command -v caffeinate >/dev/null; then exec caffeinate -is "$0" "$@"; fi
+  if command -v systemd-inhibit >/dev/null && systemd-inhibit --what=sleep:idle true >/dev/null 2>&1; then
+    exec systemd-inhibit --what=sleep:idle --who=software-factory --why=build-runs "$0" "$@"
+  fi
+fi
+
 dir="$PWD"; model=""; max=20; watch=0; dry=0
 while [ $# -gt 0 ]; do
   case "$1" in

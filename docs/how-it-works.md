@@ -113,6 +113,6 @@ and fail the second.
 
 ## Where this came from
 
-Built while shipping [jobs-rag](https://github.com/RubenSousaDinis/jobs-rag). Its factory log is the
+Built while shipping jobs-rag, a job-search app. Its factory log is the
 record of what worked and what didn't. The CPO and CMO were added after the first eight PRs, once it was
 clear the CTO was making product calls and nobody owned the launch.

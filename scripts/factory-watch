@@ -15,6 +15,7 @@ cd "$dir" || exit 1
 mkdir -p .claude
 state=".claude/factory-watch.state"; log=".claude/factory-run.log"
 seen_issues=""; log_lines=0
+# shellcheck source=/dev/null
 [ -f "$state" ] && . "$state"
 # First run: start from now, don't replay history.
 if [ ! -f "$state" ]; then

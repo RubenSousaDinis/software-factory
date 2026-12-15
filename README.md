@@ -3,7 +3,7 @@
 A team of Claude Code agents that builds software with one human in charge. Three leaders, each its
 own session, coordinate through GitHub issues; the people they lead do the work in PRs. The way they
 work comes from [Matt Pocock's skills](https://github.com/mattpocock/skills): grilling before building,
-tracer-bullet slices, test-first, two-axis code review.
+tracer-bullet slices, test-first, two-axis code review. Runs on macOS and Linux.
 
 ```mermaid
 flowchart TD
@@ -78,7 +78,7 @@ claude                   # then type: /factory-init
 (`docs/agents/`), and the GitHub labels. It never overwrites a file. Then start the leaders:
 
 ```bash
-factory-up               # CPO, CTO and CMO, each in its own window, reachable from your phone
+factory-up               # CPO, CTO and CMO, each in its own window (tmux on Linux), reachable from your phone
 # or one at a time:
 claude --agent software-factory:cpo
 ```
@@ -147,8 +147,7 @@ anyone about the product."* *Real*, from a test run:
 
 ### 4. What a leader's message looks like
 
-*Real*, from the CTO on [jobs-rag](https://github.com/RubenSousaDinis/jobs-rag), the first project
-built with the factory:
+*Real*, from the CTO on jobs-rag, the first project built with the factory:
 
 > **Needs you:**
 > 1. The example match anyone can see: about $0.08 a day and about 1 day to build. I recommend yes. Yes?
@@ -243,7 +242,8 @@ factory-run -w 15       # the same runs, without the chat CTO (e.g. on a server)
 
 ## Talk to the leaders from your phone
 
-`scripts/factory-up` opens each leader on your Mac in its own Terminal window with Remote Control on.
+`scripts/factory-up` starts each leader in its own window with Remote Control on: a Terminal window
+each on macOS, a tmux window each on Linux (session `factory-<project>`; `-t tmux` on a Mac too).
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
@@ -252,12 +252,32 @@ factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
 factory-up -M fable cto    # one session on another model (agents default to Opus)
 factory-up -r cto          # restart: after a plugin update, or if it drops off Remote Control
+tmux attach -t factory-my-project   # Linux: watch them; Ctrl-b d leaves them running
 factory-usage              # tokens by model, role and session for this project
 ```
 
-The Mac must stay on (the script keeps it awake while leaders run). The first run asks macOS to let
-your terminal control Terminal: allow it. Leaders ask for `/clear` after two finished units of work:
-send it, then `continue`, and they pick up from `docs/company/state/<role>.md`.
+The machine must stay on. `factory-up` and `factory-run` keep it awake with `caffeinate` on macOS and
+`systemd-inhibit` on Linux where it's allowed. A small Linux server running tmux is a good home for a
+factory: it runs while your laptop is shut, and you talk to it from your phone. On a Mac, the first
+run asks to let your terminal control Terminal: allow it. Leaders ask for `/clear` after two finished
+units of work: send it, then `continue`, and they pick up from `docs/company/state/<role>.md`.
+
+## What it does on your machine
+
+Read this before you start it on a repo you care about.
+
+- **Build runs are unattended.** `factory-run` starts `claude -p --permission-mode auto` sessions back
+  to back. Claude Code's auto mode still blocks risky actions, but nobody approves each command.
+- **They write to your GitHub repo** with your `gh` login: branches, PRs, issues, labels, and merges
+  under the merge rule you chose in `/factory-init`. Use a repo you're happy for agents to push to, and
+  protect `main` if you want a human on 🔴 PRs.
+- **They never publish.** The rules in `CLAUDE.md` forbid posting, emailing, creating accounts, changing
+  repo visibility and reading secrets; the CMO only drafts. These are instructions, not a sandbox, so
+  keep production keys out of the machine's environment.
+- **They spend your Claude usage.** Runs stop at a usage limit, after two batches with nothing merged,
+  or after 20 cycles. `factory-usage` shows where the tokens went.
+- **Nothing is sent anywhere else.** `factory-usage` reads local transcripts only; `/factory-feedback`
+  files an issue here only after you say yes to the draft.
 
 ## Feedback on the factory
 
@@ -284,7 +304,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Maintainers rel
 ## Requirements
 
 Claude Code with access to the models above (or edit `model:` in `agents/*.md`), the GitHub CLI (`gh`)
-signed in, macOS for `factory-up`, and Playwright for web projects (the CPO's acceptance checks and the
+signed in, macOS or Linux (tmux on Linux for `factory-up`; Windows untested, WSL may work), `jq`, and Playwright for web projects (the CPO's acceptance checks and the
 designer's screenshots).
 
 How it works, and why it's built this way: [docs/how-it-works.md](docs/how-it-works.md).

@@ -6,6 +6,14 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Linux: `factory-up` starts the leaders in tmux (session `factory-<project>`; `-t tmux` on a Mac too),
+  and `factory-up` and `factory-run` keep the machine awake with `systemd-inhibit` where `caffeinate`
+  doesn't exist. The CTO starts runs with plain `factory-run`.
+- `factory-up` no longer starts a second copy of a leader that's already running; `-r` restarts it.
+- README: what the factory does on your machine (unattended runs, GitHub writes, usage), LICENSE file
+  with Matt Pocock's notice for the adapted templates.
+- CI runs a Linux smoke test of `factory-up` with tmux, and shellcheck.
+
 ## 0.7.0 (2026-12-15)
 
 - Releases: `scripts/release` tags `software-factory--v<version>`, publishes a GitHub Release from
