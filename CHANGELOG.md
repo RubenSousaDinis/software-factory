@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-15)
+
 - Releases: `scripts/release` tags `software-factory--v<version>`, publishes a GitHub Release from
   this changelog, and points the marketplace at the tag, so installs get the latest release rather
   than whatever is on `main`.
