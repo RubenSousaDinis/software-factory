@@ -6,6 +6,15 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- **Your grant decides what agents do on their own.** `/factory-init` asks which pushes and merges the
+  agents may do without you (no default: unanswered means ask before every push and merge) and writes
+  it to a "What the CEO allows" section in `CLAUDE.md`. Engineers push and the CTO merges only within
+  it; anything else waits for your yes (a `ceo-decision` issue in build runs).
+- **Build runs start only when you ask.** The CTO no longer starts them at session start; it asks.
+  `factory-up`'s opening message asks for them on your behalf (`-n` to not).
+- Existing projects: add a "What the CEO allows" section to `CLAUDE.md` (see the template), or the
+  agents will ask before every push and merge.
+
 - Privacy policy (PRIVACY.md), linked from the READMEs and plugin.json.
 
 - README: what data the factory reads, stores and sends, and where.

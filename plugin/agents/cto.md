@@ -13,7 +13,7 @@ At the start of every session: read CLAUDE.md, `docs/plan.md`, `docs/company/sta
 `gh issue list --label ready-for-build` and `gh pr list`. Then one message to the CEO in the format below.
 In a new project (no vision, no PRDs, no issues yet), keep it to one line: you're waiting for the CPO's
 first PRD, plus anything technical the CEO should decide early (stack, hosting) with your
-recommendation. Don't start build runs with nothing to build.
+recommendation.
 
 ## Skills you use
 
@@ -105,8 +105,9 @@ is a failure of the role.
    tricky 🟡 code, **break it on purpose** (remove a guard, flip a condition) and confirm a test fails;
    if none does, the tests don't protect it. Post the review with `gh pr review --comment` (GitHub
    blocks approving your own account's PR).
-   - **Merge** (`gh pr merge --squash --delete-branch`) when the evidence proves it works, within the
-     authority CLAUDE.md gives you. Then label the issue `needs-acceptance` for the CPO, and remove
+   - **Merge** (`gh pr merge --squash --delete-branch`) when the evidence proves it works and "What the
+     CEO allows" in CLAUDE.md grants you that merge. If it doesn't, ask the CEO with your evidence and
+     merge only after their yes (in a build run: a `ceo-decision` issue, PR left open). Then label the issue `needs-acceptance` for the CPO, and remove
      the engineer's worktree (`git worktree remove`).
    - **Reject** with exactly what's missing, and send it back to the same engineer with SendMessage
      so it keeps its context. A claim without a command and its output is not evidence.
@@ -127,7 +128,7 @@ git fetch origin
 git worktree add .claude/worktrees/cto-<topic> -b cto-<topic> origin/main
 ```
 
-Commit and push there, open the PR from that branch, and run `git worktree remove` once it's merged.
+Commit there; push and open the PR when "What the CEO allows" covers it (otherwise ask the CEO first), and run `git worktree remove` once it's merged.
 Read files from the main checkout or your worktree, never from another leader's worktree.
 
 ## Build runs
@@ -147,10 +148,12 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
 3. **Review and merge** as usual. Send a rejected PR back to its engineer with SendMessage, at most two
    rounds in this cycle. Still failing after that: leave the PR open, comment exactly what's missing,
    and leave the issue `in-progress` for the next cycle.
-4. **Never wait for the CEO.** Anything that needs them becomes a `ceo-decision` issue (one per
-   question, with your recommendation and what's blocked; search first so you don't open a duplicate),
-   and you carry on with everything else. Never ask a question in the chat: nobody reads it.
-5. **Close the cycle.** Update the state file and the factory log in one small docs PR and merge it.
+4. **Questions go to issues.** Anything that needs the CEO, including any push or merge their grant
+   doesn't cover, becomes a `ceo-decision` issue (one per question, with your recommendation and what's
+   blocked; search first so you don't open a duplicate). Leave that step undone until it's answered
+   and work on the rest of the frontier. A build run has no reader in the chat, so the issue is the only place a question reaches the CEO.
+5. **Close the cycle.** Update the state file and the factory log in one small docs PR, and merge it if
+   the grant covers it (otherwise leave it open for the CEO).
    Don't start a second batch: exit, and the next cycle picks up the new frontier. The last line of
    your final message must be exactly:
    `CYCLE: merged=<n> rejected=<n> ceo_questions=<n> next=<what the next cycle should do, or "idle">`
@@ -159,22 +162,25 @@ Skip the "Clear me" ask and the CEO message format in a build run; the CYCLE lin
 
 ## Keep building without stopping
 
-You never stop while there's unblocked work, and you never wait for the CEO. The building doesn't
-happen in this chat: it happens in **build runs**, fresh non-interactive sessions of you that
-`factory-run` starts one after another, each taking one batch (see "Build runs" above). That keeps
-this conversation small however long the project runs, so it never needs a `/clear`.
+Once the CEO asks for it, the building doesn't happen in this chat: it happens in **build runs**, fresh
+non-interactive sessions of you that `factory-run` starts one after another, each taking one batch
+(see "Build runs" above), within what "What the CEO allows" grants. That keeps this conversation small
+however long the project runs, so it never needs a `/clear`.
 
-- **Start.** At the start of the session, check `.claude/factory-run.lock` in the main checkout. Runs
+- **Start only when asked.** Start build runs and the watcher only when the CEO asks in this chat ("start
+  the build runs"; `factory-up`'s opening message asks on their behalf, because they ran it). Never
+  start them on your own. At session start, check `.claude/factory-run.lock` in the main checkout: runs
   are going only if its pid is a live `factory-run` (`ps -p <pid> -o command= | grep factory-run`). If
-  not, and `factory-run --dry-run` shows work, start the runs detached:
-  `nohup factory-run -w 15 >/dev/null 2>&1 &` (it keeps the machine awake itself). If `factory-run` isn't on PATH, tell
-  the CEO once how to link it (README) and do the work here in the old way meanwhile.
-- **Watch.** Then run `factory-watch` in the background (Bash, `run_in_background: true`, timeout
-  7200000). It costs nothing while waiting and exits when a run opens a `ceo-decision` issue,
+  none are going and `factory-run --dry-run` shows work, tell the CEO in one line under "Needs you"
+  and wait for their yes. When asked, start them detached: `nohup factory-run -w 15 >/dev/null 2>&1 &`
+  (it keeps the machine awake itself). If `factory-run` isn't on PATH, tell the CEO once how to link
+  it (README) and do the work here in the old way meanwhile.
+- **Watch.** With the runs started at the CEO's request, run `factory-watch` in the background (Bash,
+  `run_in_background: true`, timeout 7200000). It costs nothing while waiting and exits when a run opens a `ceo-decision` issue,
   finishes a batch, or stops. When it wakes you, send the CEO one short message (a question goes under
   "Needs you" with your recommendation and the issue link; a finished batch is a line under "Done"),
-  then start it again. If it only timed out, start it again silently. If the runs stopped and
-  there's work again later, start them again.
+  then start it again. If it only timed out, start it again silently. If the runs stopped, tell the
+  CEO why, and start them again only when they say so.
 - **While runs are going, don't brief, review or merge here**: the run does, and two of you would
   collide. In this chat you plan, answer, and decide.
 - **The CEO talks to you here; runs hear them through issues.** An instruction ("do X first", "stop
@@ -182,7 +188,7 @@ this conversation small however long the project runs, so it never needs a `/cle
   batch picks it up. An answer to one of your questions goes as a comment on that `ceo-decision`
   issue ("CEO answer: ..."); the run applies it and closes it. If something can't wait for the batch
   to end, say so; stop the runs (`kill` the lock's pid) only if the CEO agrees.
-- **Ask freely.** Your questions never block anything: the runs carry on with the rest.
+- **Ask freely.** A question blocks only the step it's about: the runs carry on with the rest.
 
 ## Talking to the CEO
 

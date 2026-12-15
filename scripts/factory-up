@@ -2,7 +2,7 @@
 # factory-up: start the factory's leaders, each in its own window with Remote Control on, so you can
 # talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
 #
-# Usage: factory-up [-C dir] [-t terminal|tmux] [-m permission-mode] [-M model] [-r] [role ...]
+# Usage: factory-up [-C dir] [-t terminal|tmux] [-m permission-mode] [-M model] [-r] [-n] [role ...]
 #   -C dir    project to run in (default: current directory)
 #   -t how    terminal: a Terminal.app window each (macOS default); tmux: a window each in the tmux
 #             session factory-<project> (Linux default, and inside tmux)
@@ -10,21 +10,23 @@
 #   -M model  model override, e.g. fable for a hard planning session (default: the agent's, Opus)
 #             Effort: high for the CPO and CTO, medium for the CMO.
 #   -r        restart: stop the running leader(s) first, so they start fresh from their state file
+#   -n        don't ask the CTO to start build runs (by default its opening message asks for them)
 #   role      any of cpo cto cmo (default: all three)
 #
 # Each leader runs under caffeinate (macOS) or systemd-inhibit (Linux, when available) so the machine
 # doesn't sleep while it runs. Closing a window stops that leader.
 set -euo pipefail
 
-dir="$PWD"; mode=""; model=""; restart=0; how=""
-while getopts "C:t:m:M:rh" opt; do
+dir="$PWD"; mode=""; model=""; restart=0; how=""; runs=1
+while getopts "C:t:m:M:rnh" opt; do
   case "$opt" in
     C) dir="$OPTARG" ;;
     t) how="$OPTARG" ;;
     m) mode="$OPTARG" ;;
     M) model="$OPTARG" ;;
     r) restart=1 ;;
-    h) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    n) runs=0 ;;
+    h) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
 done
@@ -93,7 +95,10 @@ for r in "${roles[@]}"; do
   cmd+=" --remote-control $(printf %q "$name")"
   # A first message, so the leader runs its session-start steps (the CTO starts its build runs) without
   # waiting for the CEO to say something.
-  cmd+=" $(printf %q "Session start: do your session-start steps, then message me.")"
+  first="Session start: do your session-start steps, then message me."
+  # Running factory-up is the CEO asking for the non-stop factory, so the CTO's opening message says so.
+  [ "$r" = cto ] && [ "$runs" = 1 ] && first="Session start: do your session-start steps, then start the build runs and the watcher if there's work, then message me."
+  cmd+=" $(printf %q "$first")"
   if [ "$how" = tmux ]; then
     # Keep the window open if claude exits, so its last words can be read.
     tcmd="$cmd; echo; echo \"[$name exited: press Enter to close]\"; read -r _"

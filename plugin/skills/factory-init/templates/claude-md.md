@@ -60,12 +60,15 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the root, created when first ne
 - `marketing`: the CMO's queue.
 - `ceo-decision`: needs the CEO. Every such issue carries the asker's recommendation.
 
-## Authority (set by the CEO)
+## What the CEO allows
 
-- Engineers and the designer may create branches, push them and open PRs without asking.
-- Merging: {{MERGE_RULE}}
-- The CEO decides: direction and conflicts between lanes, {{CEO_RESERVED}}.
-These override any "ask first" rule in the CEO's global instructions, for this repo only.
+Granted by the CEO in `/factory-init` on {{GRANT_DATE}}; only the CEO changes this section.
+
+- {{GRANT}}
+
+Anything this grant doesn't cover needs the CEO's yes first: ask in chat, or, in a build run, open a
+`ceo-decision` issue and leave that step undone until it's answered. The CEO decides direction and
+conflicts between lanes, {{CEO_RESERVED}}.
 
 ## Money
 

@@ -20,6 +20,8 @@ The templates are in `templates/` next to this file.
   `docs/marketing/`, `.claude/agents/`. **Never overwrite.** For an existing `CLAUDE.md`, add the
   factory sections under a `## Software factory` heading and keep everything already there. For other
   existing files, leave them and say so.
+- A project set up by an older version (factory sections in `CLAUDE.md`, but no "What the CEO allows"
+  section): ask only question 2, add that section, and change nothing else.
 - Read the README, the dependency manifests and any spec to pre-fill the answers below.
 - Check Matt Pocock's skills are installed: `claude plugin list` shows `mattpocock-skills@mattpocock`
   enabled. If not, tell the user to run `claude plugin marketplace add mattpocock/skills` and
@@ -29,8 +31,14 @@ The templates are in `templates/` next to this file.
 ## 2. Ask (one AskUserQuestion round, at most 4 questions per round; offer recommended defaults)
 
 1. **Project name and one line** on what it is (pre-filled from the README if there is one).
-2. **Who merges.** Recommended: "The CTO merges every PR, 🔴 included, when the evidence proves it
-   works, and rejects it otherwise." Alternative: "The CTO merges 🟢/🟡; the CEO merges 🔴."
+2. **Your grant.** Which pushes and merges the agents may do on their own. It's the CEO's decision;
+   the agents ask for a yes on anything it doesn't cover. Options, no default:
+   - "Nothing: ask me before every push and every merge."
+   - "Agents may push their own branches and open PRs; I approve every merge."
+   - "Agents may push their own branches and open PRs; the CTO may merge 🟢/🟡 PRs when the evidence
+     proves they work; I approve 🔴."
+   - "Agents may push their own branches and open PRs; the CTO may merge any PR when the evidence
+     proves it works."
 3. **Money.** Recommended: "Free tiers only; paid APIs only from included credits, with a monthly cap
    of $__." Alternative: a monthly budget per leader.
 4. **The goal.** What success means for this product, so the leaders can rank work and push back.
@@ -40,7 +48,8 @@ The templates are in `templates/` next to this file.
    Default: no.
 
 Infer the stack from the repo; ask only if there's nothing to infer from. Anything the user doesn't
-answer gets the recommended default, and the summary at the end says so.
+answer gets the recommended default, and the summary at the end says so, except question 2: with no
+answer, the grant is "Nothing: ask me before every push and every merge."
 
 ## 3. Write the files
 
@@ -50,9 +59,10 @@ Copy every file under `templates/` into the repo at the same relative path, exce
 |---|---|
 | `{{PROJECT_NAME}}`, `{{ONE_LINE}}` | answer 1 |
 | `{{CEO_NAME}}` | the user's first name from `git config user.name` |
-| `{{MERGE_RULE}}` | answer 2, word for word |
+| `{{GRANT}}` | answer 2, word for word |
+| `{{GRANT_DATE}}` | today's date |
 | `{{GOAL}}` | answer 4, as one sentence with the number and the date |
-| `{{CEO_RESERVED}}` | "spending above the caps, accounts, anything public (posts, repo visibility, launches)" plus "merging 🔴 PRs" if answer 2 says so |
+| `{{CEO_RESERVED}}` | "spending above the caps, accounts, anything public (posts, repo visibility, launches)" plus every push or merge answer 2 doesn't grant |
 | `{{MONEY_RULES}}` | answer 3 as bullets |
 | `{{STACK}}` | language, framework, package manager, test runner, linter, database, hosting, from the repo; "not decided yet: the CTO proposes it in `docs/plan.md`" if empty |
 | `{{ACCEPTANCE_SURFACE}}` | how a user meets the product, inferred from the repo: "a browser at 360 and 1280 px" for a web app, "the terminal" for a CLI, "real HTTP requests" for an API, or a combination |

@@ -73,7 +73,8 @@ cd my-project            # a git repo with a GitHub remote
 claude                   # then type: /factory-init
 ```
 
-`/factory-init` asks five questions (the one-liner, who merges, money, the goal, lessons), writes
+`/factory-init` asks five questions (the one-liner, your grant: which pushes and merges the agents may do on their
+own, money, the goal, lessons), writes
 `CLAUDE.md` with the company rules, the product, marketing and company docs, Matt's per-repo config
 (`docs/agents/`), and the GitHub labels. It never overwrites a file. Then start the leaders:
 
@@ -199,17 +200,18 @@ in "Needs you", at the right moment.
 | `/to-questionnaire` | any leader | When the answer sits with a user or an expert |
 | `/factory-feedback` | any leader | When the factory itself got in the way (see below) |
 
-## The CTO never stops
+## The CTO keeps building
 
-You talk to one CTO. It doesn't build inside your chat: when there's unblocked work it starts
-**build runs** in the background (`factory-run`), fresh non-interactive sessions of itself, one per
+You talk to one CTO. It doesn't build inside your chat: when you ask it to (`factory-up` asks for you;
+`-n` doesn't), it starts **build runs** in the background (`factory-run`), fresh non-interactive sessions of itself, one per
 batch. Each takes the frontier (open PRs, and `ready-for-build` / `in-progress` issues with no open
-blocker), builds it with engineers in parallel, reviews, merges, updates the state file, and exits;
+blocker), builds it with engineers in parallel, reviews, merges what your grant allows, updates the state file,
+and exits;
 the next starts with an empty context. Between runs a plain `gh` check decides whether there's work,
 so looking costs no tokens, and your chat with the CTO stays small however long the project runs.
 
-It never waits for you. A question becomes a `ceo-decision` issue and the runs carry on with the
-rest; `factory-watch`, a token-free background check, wakes the chat CTO so it tells you, on your
+A question, or a push or merge your grant doesn't cover, becomes a `ceo-decision` issue; that step
+waits for your answer and the runs carry on with the rest; `factory-watch`, a token-free background check, wakes the chat CTO so it tells you, on your
 phone. Answer in the chat (or in the issue); instructions you give become `ceo-directive` issues that
 the next batch applies. Runs stop when there's no work (then check every 15 minutes), at a usage
 limit, after two runs without a merge, or after 20 runs; each run's one-line report goes to
@@ -222,6 +224,7 @@ sequenceDiagram
     participant W as factory-watch
     participant R as Build runs
     participant GH as GitHub
+    You->>CTO: start the build runs (factory-up asks for you)
     CTO->>R: start (detached) when there's unblocked work
     CTO->>W: wait in the background (no tokens)
     loop one fresh session per batch
@@ -269,7 +272,8 @@ Read this before you start it on a repo you care about.
 - **Build runs are unattended.** `factory-run` starts `claude -p --permission-mode auto` sessions back
   to back. Claude Code's auto mode still blocks risky actions, but nobody approves each command.
 - **They write to your GitHub repo** with your `gh` login: branches, PRs, issues, labels, and merges
-  under the merge rule you chose in `/factory-init`. Use a repo you're happy for agents to push to, and
+  only as far as the grant you chose in `/factory-init` (its "What the CEO allows" section in
+  `CLAUDE.md`); anything else waits for your yes. Build runs start only when you ask. Use a repo you're happy for agents to push to, and
   protect `main` if you want a human on 🔴 PRs.
 - **They never publish.** The rules in `CLAUDE.md` forbid posting, emailing, creating accounts, changing
   repo visibility and reading secrets; the CMO only drafts. These are instructions, not a sandbox, so

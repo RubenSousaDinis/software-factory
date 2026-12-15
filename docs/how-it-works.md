@@ -61,9 +61,9 @@ prerequisite that `/factory-init` and `factory-up` check for, and every agent ha
 ## One CTO, many short build runs
 
 A long session is the expensive way to keep going: every turn re-reads everything before it. So the
-CTO you chat with doesn't build in that chat. It starts `factory-run`, which runs fresh,
+CTO you chat with doesn't build in that chat. When the CEO asks (running `factory-up` does), it starts `factory-run`, which runs fresh,
 non-interactive sessions of the same CTO, one per batch of unblocked work, with a plain `gh` check
-between them. The chat stays small; each run starts empty. The CEO never blocks the work: questions
+between them. The chat stays small; each run starts empty. A question blocks only its own step: questions
 become `ceo-decision` issues, instructions become `ceo-directive` issues, and a token-free watcher
 (`factory-watch`) wakes the chat CTO to tell the CEO when there's something to say.
 

@@ -18,8 +18,9 @@ Work only in that worktree. CLAUDE.md and the brief are the contract.
 - Evidence: Playwright screenshots at 360 and 1280 px (light and dark where the app has both) of every
   state you touched, plus the test, typecheck and lint output. Stay within the brief's size budget.
 
-When done: push the branch, open the PR in the CLAUDE.md format (with the lesson if the project keeps
-lessons), report the URL to the CTO, and stop. Never merge.
+When done, if "What the CEO allows" in CLAUDE.md lets agents push their own branches and open
+PRs: push the branch, open the PR in the CLAUDE.md format (with the lesson if the project keeps
+lessons), report the URL to the CTO, and stop. Never merge. Otherwise commit locally and report that the branch is ready to push, so the CTO can ask the CEO.
 
 ## Skills
 

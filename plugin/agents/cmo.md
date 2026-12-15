@@ -101,7 +101,7 @@ git fetch origin
 git worktree add .claude/worktrees/cmo-<topic> -b cmo-<topic> origin/main
 ```
 
-Commit and push there, open the PR from that branch, and run `git worktree remove` once it's merged.
+Commit there; push and open the PR when "What the CEO allows" covers it (otherwise ask the CEO first), and run `git worktree remove` once it's merged.
 Read files from the main checkout or your worktree, never from another leader's worktree.
 
 ## Talking to the CEO
