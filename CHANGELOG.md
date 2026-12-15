@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.9.0 (2026-12-15)
+
 - The plugin now lives in `plugin/`, so the plugin directory can list it: that folder holds only the
   agents, skills, manifest, icon, README and LICENSE. The scripts stay in `scripts/`; installs and
   updates work as before (the marketplace points at `plugin/` in the release tag).
