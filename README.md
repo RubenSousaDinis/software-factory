@@ -303,7 +303,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Maintainers rel
 
 ## Requirements
 
-Claude Code with access to the models above (or edit `model:` in `agents/*.md`), the GitHub CLI (`gh`)
+Claude Code with access to the models above (or edit `model:` in `plugin/agents/*.md`), the GitHub CLI (`gh`)
 signed in, macOS or Linux (tmux on Linux for `factory-up`; Windows untested, WSL may work), `jq`, and Playwright for web projects (the CPO's acceptance checks and the
 designer's screenshots).
 
@@ -312,7 +312,7 @@ How it works, and why it's built this way: [docs/how-it-works.md](docs/how-it-wo
 ## Credits
 
 The working methods come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). The
-per-repo config templates in `skills/factory-init/templates/docs/agents/`, the `.out-of-scope/` format
+per-repo config templates in `plugin/skills/factory-init/templates/docs/agents/`, the `.out-of-scope/` format
 and the PRD's spec shape are adapted from it.
 
 ## License

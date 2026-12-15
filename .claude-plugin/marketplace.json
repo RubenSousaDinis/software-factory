@@ -7,8 +7,9 @@
     {
       "name": "software-factory",
       "source": {
-        "source": "github",
-        "repo": "RubenSousaDinis/software-factory",
+        "source": "git-subdir",
+        "url": "RubenSousaDinis/software-factory",
+        "path": "plugin",
         "ref": "software-factory--v0.8.0"
       },
       "description": "CPO, CTO and CMO agents leading a designer and three engineers, coordinated through GitHub issues.",

@@ -13,7 +13,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ver="${1:-}"; dry=0; [ "${2:-}" = "--dry-run" ] && dry=1
 [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: scripts/release <x.y.z> [--dry-run]"; exit 2; }
-name="$(jq -r .name .claude-plugin/plugin.json)"
+pj=plugin/.claude-plugin/plugin.json
+name="$(jq -r .name "$pj")"
 repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 tag="$name--v$ver"
 
@@ -43,14 +44,17 @@ s=s.replace('## Unreleased\n', f'## Unreleased\n\n## {ver} ({today})\n',1)
 open('CHANGELOG.md','w').write(s)
 PY
 tmp="$(mktemp)"
-jq --arg v "$ver" '.version=$v' .claude-plugin/plugin.json > "$tmp" && mv "$tmp" .claude-plugin/plugin.json
+jq --arg v "$ver" '.version=$v' "$pj" > "$tmp" && mv "$tmp" "$pj"
 jq --arg v "$ver" --arg t "$tag" --arg r "$repo" --arg n "$name" \
-  '.plugins |= map(if .name==$n then .version=$v | .source={"source":"github","repo":$r,"ref":$t} else . end)' \
+  '.plugins |= map(if .name==$n then .version=$v | .source={"source":"git-subdir","url":$r,"path":"plugin","ref":$t} else . end)' \
   .claude-plugin/marketplace.json > "$tmp" && mv "$tmp" .claude-plugin/marketplace.json
 
-claude plugin validate . >/dev/null 2>&1 || { claude plugin validate .; echo "release: validation failed; revert with git checkout ."; exit 1; }
+for v in "." "--profile directory --strict plugin"; do
+  # shellcheck disable=SC2086
+  claude plugin validate $v >/dev/null 2>&1 || { claude plugin validate $v; echo "release: validation failed; revert with git checkout ."; exit 1; }
+done
 git commit -qam "Release $ver"
-claude plugin tag . -m "$name %s" >/dev/null
+claude plugin tag plugin -m "$name %s" >/dev/null
 git push -q origin main "$tag"
 printf '%s\n' "$notes" > "$tmp"
 gh release create "$tag" --title "$name $ver" --notes-file "$tmp" >/dev/null

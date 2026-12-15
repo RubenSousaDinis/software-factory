@@ -51,7 +51,7 @@ body:
     id: proposal
     attributes:
       label: Proposed change
-      description: Which file (e.g. `agents/cto.md`, the "Review" step) and what it should say instead. Optional.
+      description: Which file (e.g. `plugin/agents/cto.md`, the "Review" step) and what it should say instead. Optional.
   - type: input
     id: versions
     attributes:

@@ -6,6 +6,12 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- The plugin now lives in `plugin/`, so the plugin directory can list it: that folder holds only the
+  agents, skills, manifest, icon, README and LICENSE. The scripts stay in `scripts/`; installs and
+  updates work as before (the marketplace points at `plugin/` in the release tag).
+- `/factory-init` keeps its CLAUDE.md template as `claude-md.md` and writes it as `CLAUDE.md`.
+- The plugin has an icon.
+
 ## 0.8.0 (2026-12-15)
 
 - Linux: `factory-up` starts the leaders in tmux (session `factory-<project>`; `-t tmux` on a Mac too),

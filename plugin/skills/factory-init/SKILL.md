@@ -44,7 +44,7 @@ answer gets the recommended default, and the summary at the end says so.
 
 ## 3. Write the files
 
-Copy every file under `templates/` into the repo at the same relative path, then fill `CLAUDE.md`:
+Copy every file under `templates/` into the repo at the same relative path, except `claude-md.md`, which becomes `CLAUDE.md`. Then fill `CLAUDE.md`:
 
 | Placeholder | Fill with |
 |---|---|
