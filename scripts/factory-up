@@ -66,6 +66,9 @@ for r in "${roles[@]}"; do
   [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
   [ -n "$model" ] && cmd+=" --model $(printf %q "$model")"
   cmd+=" --remote-control $(printf %q "$name")"
+  # A first message, so the leader runs its session-start steps (the CTO starts its build runs) without
+  # waiting for the CEO to say something.
+  cmd+=" $(printf %q "Session start: do your session-start steps, then message me.")"
   # Escape for an AppleScript string literal.
   as="${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
   osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null
