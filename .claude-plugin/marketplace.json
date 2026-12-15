@@ -8,7 +8,7 @@
       "name": "software-factory",
       "source": {
         "source": "git-subdir",
-        "url": "RubenSousaDinis/software-factory",
+        "url": "https://github.com/RubenSousaDinis/software-factory.git",
         "path": "plugin",
         "ref": "software-factory--v0.9.0"
       },

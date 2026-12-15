@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Fix: installing 0.9.0 failed without GitHub SSH keys; the marketplace now clones over HTTPS.
+
 ## 0.9.0 (2026-12-15)
 
 - The plugin now lives in `plugin/`, so the plugin directory can list it: that folder holds only the

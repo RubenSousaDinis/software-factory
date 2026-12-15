@@ -46,7 +46,7 @@ PY
 tmp="$(mktemp)"
 jq --arg v "$ver" '.version=$v' "$pj" > "$tmp" && mv "$tmp" "$pj"
 jq --arg v "$ver" --arg t "$tag" --arg r "$repo" --arg n "$name" \
-  '.plugins |= map(if .name==$n then .version=$v | .source={"source":"git-subdir","url":$r,"path":"plugin","ref":$t} else . end)' \
+  '.plugins |= map(if .name==$n then .version=$v | .source={"source":"git-subdir","url":("https://github.com/"+$r+".git"),"path":"plugin","ref":$t} else . end)' \
   .claude-plugin/marketplace.json > "$tmp" && mv "$tmp" .claude-plugin/marketplace.json
 
 for v in "." "--profile directory --strict plugin"; do
