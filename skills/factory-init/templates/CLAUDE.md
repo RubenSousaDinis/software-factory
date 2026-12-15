@@ -32,6 +32,24 @@ or users. They push back once; if the CEO decides otherwise they commit and log 
 
 Every new idea starts with the CPO's brainstorm (`docs/product/ideas/`) before any PRD.
 
+## Agent skills
+
+The factory follows Matt Pocock's skills (`mattpocock-skills` plugin: `claude plugin marketplace add
+mattpocock/skills`, then `claude plugin install mattpocock-skills@mattpocock`).
+
+### Issue tracker
+
+GitHub Issues, with native sub-issues and "blocked by" links. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Matt's five triage roles mapped onto the factory's labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root, created when first needed. See
+`docs/agents/domain.md`.
+
 ## How work moves (GitHub labels)
 
 1. CPO writes a PRD and an issue: `feature` → `ready-for-build`.
@@ -81,6 +99,7 @@ change breaking, add one or say why it can't have one. The body, in order:
    🟡 = business logic, queries, caching, error handling, external integrations. 🟢 = tests, docs,
    renames, config with no runtime effect.
 3. **Decisions**: what, the alternative, why. Anything not in the brief.
+   **Merge danger**: one-way or two-way door (can it be rolled back cheaply?) and the blast radius.
 4. **Evidence**: exact commands and results, screenshots for UI, real requests for APIs, and what was
    not verified and why.
 5. **How to check it**: 2–3 steps.

@@ -31,6 +31,33 @@ decision log, and only reopens it with new evidence. That keeps disagreement use
 
 All three rank work against **the goal** in `CLAUDE.md`, which `/factory-init` asks for.
 
+## Built on Matt Pocock's skills
+
+The factory owns the roles, the hand-offs, the evidence bar and the push-back. How each role does its
+work comes from [mattpocock/skills](https://github.com/mattpocock/skills), taken by concept rather than
+by flow:
+
+- **Grilling first** (`grilling`). Every new idea starts with rounds of questions, each with a
+  recommended answer, until nothing is silently assumed. It's the cheapest moment to change direction.
+- **Tracer-bullet slices with blocking edges** (from `to-tickets`). PRs cut through every layer, fit
+  one fresh context, and run in parallel along GitHub's "blocked by" links.
+- **Test seams and test-first** (`tdd`, and `to-spec`'s seams). The PRD names where a feature is
+  tested; engineers have `tdd` preloaded.
+- **Two-axis review** (`code-review`). Standards and spec are checked by two fresh subagents, so the
+  CTO reads two reports instead of the diff: better review, smaller context.
+- **Merge danger** (`pr`). One-way or two-way door, and blast radius, on every PR.
+- **A glossary, ADRs and an out-of-scope record** (`domain-modeling`, `triage`). Agents use one
+  vocabulary, and rejected ideas stay rejected until there's new evidence.
+- **Research and wizards** (`research`, `wizard`). Evidence comes from primary sources in a cited note;
+  steps only the CEO can do come as a guided script.
+
+Two constraints shaped this. Many of Matt's skills are human-gated (`disable-model-invocation`):
+agents can't start them, by design. So the factory doesn't run his end-to-end flow
+(`to-spec` → `to-tickets` → `implement-spec`); leaders ask the CEO to run the gated ones that earn it
+(`/retro`, `/triage`, `/wayfinder`) at the right moment. And a plugin can't depend on a plugin in
+another marketplace without failing to load when it's missing, so his plugin is a documented
+prerequisite that `/factory-init` and `factory-up` check for, and every agent has a fallback.
+
 ## The hand-off
 
 ```

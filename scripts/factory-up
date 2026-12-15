@@ -44,6 +44,12 @@ if [ "$enabled" != yes ]; then
   exit 1
 fi
 
+mp="$(cd "$dir" && claude plugin list 2>/dev/null | awk '/mattpocock-skills@/{f=1;next} f&&/❯/{f=0} f&&/enabled/{print "yes"; exit}')"
+if [ "$mp" != yes ]; then
+  echo "factory-up: warning: Matt Pocock's skills aren't enabled here; the leaders will fall back to their own instructions."
+  echo "  Install: claude plugin marketplace add mattpocock/skills && (cd $(printf %q "$dir") && claude plugin install mattpocock-skills@mattpocock --scope project)"
+fi
+
 for r in "${roles[@]}"; do
   name="$project $(echo "$r" | tr a-z A-Z)"
   if [ "$restart" = 1 ]; then

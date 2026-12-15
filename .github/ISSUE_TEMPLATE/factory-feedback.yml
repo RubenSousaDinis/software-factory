@@ -1,0 +1,69 @@
+name: Factory feedback
+description: Something the factory did wrong, cost too much, or could do better. `/factory-feedback` in any session drafts this for you.
+title: "[feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feedback on the factory itself (the agents, `/factory-init`, the scripts), not on the product it built.
+        Remove secrets, personal data and anything private about your project before submitting.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Wrong behaviour (an agent did something it shouldn't, or skipped something it should)
+        - Cost (tokens, turns, time)
+        - Chat quality (too long, unclear, missing the ask)
+        - Missing capability
+        - Setup or scripts (factory-init, factory-up, factory-usage)
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role
+      options: [CPO, CTO, CMO, Designer, Frontend engineer, Backend engineer, AI engineer, factory-init, factory-up, factory-usage, Several, Not role-specific]
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you asked, what the agent did. Plain words; one short excerpt at most.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Measured where possible, e.g. `factory-usage` numbers (turns, context per turn), how many review rounds, a redacted excerpt. Mark anything that's your judgement.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Which file (e.g. `agents/cto.md`, the "Review" step) and what it should say instead. Optional.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: software-factory, mattpocock-skills and Claude Code versions (`claude plugin list`, `claude --version`)
+      placeholder: "software-factory 0.4.0 · mattpocock-skills 1.3.2 · Claude Code 2.1.347"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed secrets, personal data and private project details.
+          required: true

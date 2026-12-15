@@ -21,6 +21,10 @@ The templates are in `templates/` next to this file.
   factory sections under a `## Software factory` heading and keep everything already there. For other
   existing files, leave them and say so.
 - Read the README, the dependency manifests and any spec to pre-fill the answers below.
+- Check Matt Pocock's skills are installed: `claude plugin list` shows `mattpocock-skills@mattpocock`
+  enabled. If not, tell the user to run `claude plugin marketplace add mattpocock/skills` and
+  `claude plugin install mattpocock-skills@mattpocock --scope project`, and continue: the agents fall
+  back to their own instructions until it's there.
 
 ## 2. Ask (one AskUserQuestion round, at most 4 questions per round; offer recommended defaults)
 
@@ -57,6 +61,11 @@ Copy every file under `templates/` into the repo at the same relative path, then
 
 No placeholder may survive: `grep -n '{{' CLAUDE.md` must print nothing.
 
+The templates include Matt Pocock's per-repo config (`docs/agents/issue-tracker.md`,
+`triage-labels.md`, `domain.md`) and `.out-of-scope/README.md`; if `/setup-matt-pocock-skills` already
+wrote `docs/agents/`, keep those files and only add a missing `triage-labels.md`. Don't create
+`GLOSSARY.md` or `docs/adr/`: the skills create them when the first term or decision is settled.
+
 Add `.claude/worktrees/` to `.gitignore` (create it if missing; don't duplicate the line).
 
 ## 4. Create the labels
@@ -72,6 +81,9 @@ gh label create shipped          --color 5319e7 --description "Accepted by the C
 gh label create bug              --color b60205 --description "Something is broken" --force
 gh label create marketing        --color c5def5 --description "The CMO's queue" --force
 gh label create ceo-decision     --color 000000 --description "Needs the CEO; carries a recommendation" --force
+gh label create needs-triage     --color ededed --description "Someone needs to evaluate this" --force
+gh label create needs-info       --color f9d0c4 --description "Waiting on the reporter" --force
+gh label create wontfix          --color ffffff --description "Will not be actioned" --force
 ```
 
 ## 5. Don't commit
