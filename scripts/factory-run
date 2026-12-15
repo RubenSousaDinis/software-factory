@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# factory-run: the CTO on autopilot. Runs fresh, non-interactive CTO sessions back to back while there
+# is unblocked work, so the factory keeps building without anyone typing /clear or restarting.
+#
+# Usage: factory-run [-C dir] [-M model] [-n max-cycles] [-w minutes] [--dry-run]
+#   -C dir       project (default: current directory)
+#   -M model     model override for the CTO (default: the agent's, Opus)
+#   -n cycles    stop after this many cycles (default: 20)
+#   -w minutes   watch: when there's no work, check again every N minutes instead of stopping
+#   --dry-run    print what counts as work right now, and exit
+#
+# Each cycle is one fresh session: the CTO takes the current frontier (unblocked issues, open PRs),
+# builds it with engineers in parallel, reviews, merges, updates its state file, and exits. Context
+# never piles up, and checking for work costs no tokens (it's plain `gh` calls). Questions for the CEO
+# become `ceo-decision` issues; the CTO carries on with everything else.
+#
+# Stops when: there's no work (unless -w), a usage limit is hit, two cycles in a row merge nothing,
+# a cycle fails, or the cycle cap is reached. Log: .claude/factory-run.log (gitignored folder).
+set -uo pipefail
+
+dir="$PWD"; model=""; max=20; watch=0; dry=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -C) dir="$2"; shift 2 ;;
+    -M) model="$2"; shift 2 ;;
+    -n) max="$2"; shift 2 ;;
+    -w) watch="$2"; shift 2 ;;
+    --dry-run) dry=1; shift ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "factory-run: unknown option $1"; exit 2 ;;
+  esac
+done
+cd "$dir" || exit 1
+for c in claude gh jq; do command -v "$c" >/dev/null || { echo "factory-run: $c not on PATH"; exit 1; }; done
+repo="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)" || { echo "factory-run: no GitHub repo here"; exit 1; }
+mkdir -p .claude
+log=".claude/factory-run.log"
+lock=".claude/factory-run.lock"
+
+say() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$*" | tee -a "$log"; }
+
+# Work the CTO can do now: open PRs to review, plus open issues that are buildable and unblocked.
+# Buildable = labelled ready-for-build or in-progress, or a bug nobody has parked; never ceo-decision.
+frontier() {
+  local prs issues
+  prs="$(gh pr list --state open --json number --jq 'length' 2>/dev/null || echo 0)"
+  issues="$(gh api --paginate "repos/$repo/issues?state=open&per_page=100" 2>/dev/null | jq -s '
+    [ .[][] | select(.pull_request | not)
+      | {n: .number, l: [.labels[].name], b: (.issue_dependencies_summary.blocked_by // 0)}
+      | select(.b == 0)
+      | select((.l | index("ceo-decision")) | not)
+      | select((.l | index("ready-for-build")) or (.l | index("in-progress"))
+               or ((.l | index("bug")) and ([.l[] | select(. == "needs-acceptance" or . == "shipped"
+                    or . == "needs-info" or . == "needs-triage" or . == "wontfix")] | length == 0)))
+      | .n ] | length' 2>/dev/null || echo 0)"
+  echo "$prs $issues"
+}
+
+if [ "$dry" = 1 ]; then
+  read -r p i <<<"$(frontier)"
+  echo "$repo: $p open PR(s), $i unblocked buildable issue(s)"; exit 0
+fi
+
+if [ -f "$lock" ] && kill -0 "$(cat "$lock")" 2>/dev/null; then
+  echo "factory-run: already running here (pid $(cat "$lock"))"; exit 1
+fi
+if pgrep -f -- "--agent software-factory:cto --remote-control $(basename "$PWD") CTO" >/dev/null; then
+  echo "factory-run: an interactive CTO is running for this project. Close it (or factory-up -r cpo cmo without cto) first."
+  exit 1
+fi
+echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
+
+PROMPT='Autopilot cycle. No CEO is in this chat and nobody will answer: follow "Autopilot cycles" in your instructions. Start from docs/company/state/cto.md.'
+idle=0; cycle=0
+w=""; [ "$watch" != 0 ] && w=", watch every ${watch}m"
+say "start: $repo, max $max cycles$w"
+while [ "$cycle" -lt "$max" ]; do
+  git pull --ff-only -q 2>/dev/null
+  read -r p i <<<"$(frontier)"
+  if [ "$p" = 0 ] && [ "$i" = 0 ]; then
+    if [ "$watch" != 0 ]; then say "no unblocked work; checking again in ${watch}m"; sleep $((watch * 60)); continue; fi
+    say "no unblocked work: stopping"; break
+  fi
+  cycle=$((cycle + 1))
+  say "cycle $cycle: $p open PR(s), $i unblocked issue(s)"
+  args=(-p --agent software-factory:cto --permission-mode auto --output-format json)
+  [ -n "$model" ] && args+=(--model "$model")
+  out="$(claude "${args[@]}" "$PROMPT" < /dev/null 2>&1)"; rc=$?
+  result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"
+  turns="$(printf '%s' "$out" | jq -r '.num_turns // "?"' 2>/dev/null)"
+  line="$(printf '%s\n' "$result" | grep -E '^CYCLE:' | tail -1)"
+  say "cycle $cycle done: ${line:-no CYCLE line} (turns $turns, exit $rc)"
+  if printf '%s' "$out$result" | grep -qiE 'usage limit|rate limit|limit reached|out of (extra )?usage'; then
+    say "usage limit reached: stopping. Re-run factory-run after the reset."; break
+  fi
+  if [ "$rc" != 0 ] || [ -z "$result" ]; then
+    say "cycle failed: stopping. Last output:"; printf '%s\n' "$out" | tail -5 | tee -a "$log"; break
+  fi
+  merged="$(printf '%s' "$line" | sed -n 's/.*merged=\([0-9]*\).*/\1/p')"
+  if [ "${merged:-0}" = 0 ]; then idle=$((idle + 1)); else idle=0; fi
+  if [ "$idle" -ge 2 ]; then say "two cycles without a merge: stopping so you can look (see ceo-decision issues)"; break; fi
+done
+say "stop after $cycle cycle(s)"

@@ -7,20 +7,23 @@
 #   -m mode   permission mode for each leader (e.g. auto, acceptEdits; default: your settings)
 #   -M model  model override, e.g. fable for a hard planning session (default: the agent's, Opus)
 #   -r        restart: stop the running leader(s) first, so they start fresh from their state file
+#   -a        autopilot: run the CTO under factory-run (non-stop, fresh session per batch) instead of
+#             an interactive session; talk to it through ceo-decision issues
 #   role      any of cpo cto cmo (default: all three)
 #
 # Each leader is wrapped in `caffeinate -is` so the Mac doesn't sleep while it runs. Closing a window
 # stops that leader.
 set -euo pipefail
 
-dir="$PWD"; mode=""; model=""; restart=0
-while getopts "C:m:M:rh" opt; do
+dir="$PWD"; mode=""; model=""; restart=0; auto=0
+while getopts "C:m:M:rah" opt; do
   case "$opt" in
     C) dir="$OPTARG" ;;
     m) mode="$OPTARG" ;;
     M) model="$OPTARG" ;;
     r) restart=1 ;;
-    h) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    a) auto=1 ;;
+    h) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
 done
@@ -62,10 +65,17 @@ done
 
 for r in "${roles[@]}"; do
   name="$project $(echo "$r" | tr a-z A-Z)"
-  cmd="cd $(printf %q "$dir") && caffeinate -is claude --agent software-factory:$r"
-  [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
-  [ -n "$model" ] && cmd+=" --model $(printf %q "$model")"
-  cmd+=" --remote-control $(printf %q "$name")"
+  if [ "$auto" = 1 ] && [ "$r" = cto ]; then
+    here="$(cd "$(dirname "$(readlink "$0" || echo "$0")")" && pwd)"
+    cmd="cd $(printf %q "$dir") && caffeinate -is $(printf %q "$here/factory-run") -w 15"
+    [ -n "$model" ] && cmd+=" -M $(printf %q "$model")"
+    name="$project CTO (autopilot)"
+  else
+    cmd="cd $(printf %q "$dir") && caffeinate -is claude --agent software-factory:$r"
+    [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
+    [ -n "$model" ] && cmd+=" --model $(printf %q "$model")"
+    cmd+=" --remote-control $(printf %q "$name")"
+  fi
   # Escape for an AppleScript string literal.
   as="${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
   osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null

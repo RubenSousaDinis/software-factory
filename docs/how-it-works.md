@@ -58,6 +58,14 @@ agents can't start them, by design. So the factory doesn't run his end-to-end fl
 another marketplace without failing to load when it's missing, so his plugin is a documented
 prerequisite that `/factory-init` and `factory-up` check for, and every agent has a fallback.
 
+## Autopilot
+
+A long session is the expensive way to keep going: every turn re-reads everything before it. So
+`factory-run` keeps the CTO going with many short sessions instead of one long one: one fresh session
+per batch of unblocked work, with a plain `gh` check between them deciding whether there's anything
+to do. The CEO's part moves to `ceo-decision` issues, which the next cycle reads. It stops on its own
+when it runs out of work, hits a usage limit, or merges nothing two cycles running.
+
 ## The hand-off
 
 ```

@@ -66,7 +66,8 @@ The templates include Matt Pocock's per-repo config (`docs/agents/issue-tracker.
 wrote `docs/agents/`, keep those files and only add a missing `triage-labels.md`. Don't create
 `GLOSSARY.md` or `docs/adr/`: the skills create them when the first term or decision is settled.
 
-Add `.claude/worktrees/` to `.gitignore` (create it if missing; don't duplicate the line).
+Add `.claude/worktrees/` and `.claude/factory-run.*` to `.gitignore` (create it if missing; don't
+duplicate lines).
 
 ## 4. Create the labels
 

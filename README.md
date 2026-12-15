@@ -144,13 +144,34 @@ in "Needs you", at the right moment.
 | `/to-questionnaire` | any leader | When the answer sits with a user or an expert |
 | `/factory-feedback` | any leader | When the factory itself got in the way (see below) |
 
+## Keep building non-stop (autopilot)
+
+```bash
+factory-run            # CTO cycles until there's no unblocked work
+factory-run -w 15      # ...and then check GitHub every 15 minutes for new work
+factory-run --dry-run  # what counts as work right now
+factory-up -a          # CPO and CMO interactive, CTO on autopilot in its own window
+```
+
+Each cycle is a fresh, non-interactive CTO session: it takes the current frontier (open PRs, and
+`ready-for-build` / `in-progress` issues with no open blocker), builds it with engineers in parallel,
+reviews, merges, updates its state file, and exits. The next cycle starts with an empty context, so
+nothing piles up and nobody has to type `/clear`. Between cycles the script checks GitHub itself, so
+looking for work costs no tokens.
+
+With no CEO in the chat, the CTO turns every question into a `ceo-decision` issue with its
+recommendation and carries on with the rest; answer in the issue's comments (from the GitHub app on
+your phone) and the next cycle picks it up. It stops when there's no work (unless `-w`), at a usage
+limit, after two cycles without a merge, or after 20 cycles (`-n`). Each cycle's one-line report goes
+to `.claude/factory-run.log`.
+
 ## Talk to the leaders from your phone
 
 `scripts/factory-up` opens each leader on your Mac in its own Terminal window with Remote Control on.
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
-ln -s ~/path/to/software-factory/scripts/factory-{up,usage} ~/.local/bin/   # once
+ln -s ~/path/to/software-factory/scripts/factory-{up,run,usage} ~/.local/bin/   # once
 factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
 factory-up -M fable cto    # one session on another model (agents default to Opus)
