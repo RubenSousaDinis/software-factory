@@ -66,7 +66,7 @@ The templates include Matt Pocock's per-repo config (`docs/agents/issue-tracker.
 wrote `docs/agents/`, keep those files and only add a missing `triage-labels.md`. Don't create
 `GLOSSARY.md` or `docs/adr/`: the skills create them when the first term or decision is settled.
 
-Add `.claude/worktrees/` and `.claude/factory-run.*` to `.gitignore` (create it if missing; don't
+Add `.claude/worktrees/`, `.claude/factory-run.*` and `.claude/factory-watch.*` to `.gitignore` (create it if missing; don't
 duplicate lines).
 
 ## 4. Create the labels
@@ -82,6 +82,7 @@ gh label create shipped          --color 5319e7 --description "Accepted by the C
 gh label create bug              --color b60205 --description "Something is broken" --force
 gh label create marketing        --color c5def5 --description "The CMO's queue" --force
 gh label create ceo-decision     --color 000000 --description "Needs the CEO; carries a recommendation" --force
+gh label create ceo-directive    --color 5a5a5a --description "An instruction from the CEO for the autopilot" --force
 gh label create needs-triage     --color ededed --description "Someone needs to evaluate this" --force
 gh label create needs-info       --color f9d0c4 --description "Waiting on the reporter" --force
 gh label create wontfix          --color ffffff --description "Will not be actioned" --force

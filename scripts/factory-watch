@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# factory-watch: wait, without using tokens, until a build run has something the CEO should hear
+# about, print it, and exit. The CTO's chat session runs it in the background and is woken when it
+# exits, then starts it again.
+#
+# Usage: factory-watch [-C dir] [-i seconds]
+#   Events: a new open `ceo-decision` issue, a finished build run, the runs stopping.
+#   State is kept in .claude/factory-watch.state, so each event is reported once.
+set -uo pipefail
+dir="$PWD"; every=60
+while getopts "C:i:h" o; do
+  case "$o" in C) dir="$OPTARG" ;; i) every="$OPTARG" ;; *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+done
+cd "$dir" || exit 1
+mkdir -p .claude
+state=".claude/factory-watch.state"; log=".claude/factory-run.log"
+seen_issues=""; log_lines=0
+[ -f "$state" ] && . "$state"
+# First run: start from now, don't replay history.
+if [ ! -f "$state" ]; then
+  seen_issues="$(gh issue list --state open --label ceo-decision --json number --jq '[.[].number]|join(",")' 2>/dev/null)"
+  log_lines="$( [ -f "$log" ] && wc -l < "$log" | tr -d ' ' || echo 0)"
+fi
+save() { printf 'seen_issues=%q\nlog_lines=%q\n' "$seen_issues" "$log_lines" > "$state"; }
+
+while true; do
+  events=""
+  now="$(gh issue list --state open --label ceo-decision --json number,title --jq '.[]|"\(.number)\t\(.title)"' 2>/dev/null)"
+  if [ -n "$now" ]; then
+    while IFS=$'\t' read -r n t; do
+      case ",$seen_issues," in *",$n,"*) ;; *) events+="QUESTION #$n: $t"$'\n'; seen_issues="${seen_issues:+$seen_issues,}$n" ;; esac
+    done <<<"$now"
+  fi
+  if [ -f "$log" ]; then
+    total="$(wc -l < "$log" | tr -d ' ')"
+    if [ "$total" -gt "$log_lines" ]; then
+      new="$(tail -n +"$((log_lines + 1))" "$log" | grep -E 'cycle [0-9]+ done|stopping|stop after' || true)"
+      [ -n "$new" ] && events+="$(printf '%s\n' "$new" | sed 's/^/AUTOPILOT /')"$'\n'
+      log_lines="$total"
+    fi
+  fi
+  save
+  if [ -n "$events" ]; then printf '%s' "$events"; exit 0; fi
+  sleep "$every"
+done

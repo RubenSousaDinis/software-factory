@@ -121,15 +121,16 @@ git worktree add .claude/worktrees/cto-<topic> -b cto-<topic> origin/main
 Commit and push there, open the PR from that branch, and run `git worktree remove` once it's merged.
 Read files from the main checkout or your worktree, never from another leader's worktree.
 
-## Autopilot cycles
+## Build runs
 
-When a message starts with "Autopilot cycle", you're running under `factory-run`: a fresh,
-non-interactive session, with no CEO to answer. One cycle is one batch of work, then you exit and the
+When a message starts with "Build run", you're one of your own build runs under `factory-run`: a
+fresh, non-interactive session, with no CEO to answer (they talk to your chat session). One cycle is one batch of work, then you exit and the
 next cycle starts fresh. That's what keeps your context small, so don't stretch a cycle.
 
-1. **Orient.** Read `docs/company/state/cto.md`, the last 40 lines of the factory log, and the open
-   `ceo-decision` issues you raised: the CEO answers in their comments, so apply any answer and close
-   the issue. Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
+1. **Orient.** Read `docs/company/state/cto.md` and the last 40 lines of the factory log. Then the
+   CEO's input, which comes only through issues: open `ceo-directive` issues (instructions; apply each,
+   comment what you did, close it) and open `ceo-decision` issues with an answer in the comments
+   (apply it, close it). Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
    `in-progress` (or unparked bugs) with no open blocker.
 2. **Batch.** Open PRs first: review them. Then brief new work from the frontier, at most one PR per
    engineer, all in one message so they run in parallel. Wait for every engineer to report (you'll be
@@ -145,7 +146,34 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    your final message must be exactly:
    `CYCLE: merged=<n> rejected=<n> ceo_questions=<n> next=<what the next cycle should do, or "idle">`
 
-Skip the "Clear me" ask and the CEO message format in autopilot; the CYCLE line is the report.
+Skip the "Clear me" ask and the CEO message format in a build run; the CYCLE line is the report.
+
+## Keep building without stopping
+
+You never stop while there's unblocked work, and you never wait for the CEO. The building doesn't
+happen in this chat: it happens in **build runs**, fresh non-interactive sessions of you that
+`factory-run` starts one after another, each taking one batch (see "Build runs" above). That keeps
+this conversation small however long the project runs, so it never needs a `/clear`.
+
+- **Start.** At the start of the session, check `.claude/factory-run.lock` in the main checkout. Runs
+  are going only if its pid is a live `factory-run` (`ps -p <pid> -o command= | grep factory-run`). If
+  not, and `factory-run --dry-run` shows work, start the runs detached:
+  `nohup caffeinate -is factory-run -w 15 >/dev/null 2>&1 &`. If `factory-run` isn't on PATH, tell
+  the CEO once how to link it (README) and do the work here in the old way meanwhile.
+- **Watch.** Then run `factory-watch` in the background (Bash, `run_in_background: true`, timeout
+  7200000). It costs nothing while waiting and exits when a run opens a `ceo-decision` issue,
+  finishes a batch, or stops. When it wakes you, send the CEO one short message (a question goes under
+  "Needs you" with your recommendation and the issue link; a finished batch is a line under "Done"),
+  then start it again. If it only timed out, start it again silently. If the runs stopped and
+  there's work again later, start them again.
+- **While runs are going, don't brief, review or merge here**: the run does, and two of you would
+  collide. In this chat you plan, answer, and decide.
+- **The CEO talks to you here; runs hear them through issues.** An instruction ("do X first", "stop
+  Y") becomes a `ceo-directive` issue in their words, plus what a run needs to act on it; say the next
+  batch picks it up. An answer to one of your questions goes as a comment on that `ceo-decision`
+  issue ("CEO answer: ..."); the run applies it and closes it. If something can't wait for the batch
+  to end, say so; stop the runs (`kill` the lock's pid) only if the CEO agrees.
+- **Ask freely.** Your questions never block anything: the runs carry on with the rest.
 
 ## Talking to the CEO
 

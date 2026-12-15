@@ -58,13 +58,14 @@ agents can't start them, by design. So the factory doesn't run his end-to-end fl
 another marketplace without failing to load when it's missing, so his plugin is a documented
 prerequisite that `/factory-init` and `factory-up` check for, and every agent has a fallback.
 
-## Autopilot
+## One CTO, many short build runs
 
-A long session is the expensive way to keep going: every turn re-reads everything before it. So
-`factory-run` keeps the CTO going with many short sessions instead of one long one: one fresh session
-per batch of unblocked work, with a plain `gh` check between them deciding whether there's anything
-to do. The CEO's part moves to `ceo-decision` issues, which the next cycle reads. It stops on its own
-when it runs out of work, hits a usage limit, or merges nothing two cycles running.
+A long session is the expensive way to keep going: every turn re-reads everything before it. So the
+CTO you chat with doesn't build in that chat. It starts `factory-run`, which runs fresh,
+non-interactive sessions of the same CTO, one per batch of unblocked work, with a plain `gh` check
+between them. The chat stays small; each run starts empty. The CEO never blocks the work: questions
+become `ceo-decision` issues, instructions become `ceo-directive` issues, and a token-free watcher
+(`factory-watch`) wakes the chat CTO to tell the CEO when there's something to say.
 
 ## The hand-off
 

@@ -144,26 +144,26 @@ in "Needs you", at the right moment.
 | `/to-questionnaire` | any leader | When the answer sits with a user or an expert |
 | `/factory-feedback` | any leader | When the factory itself got in the way (see below) |
 
-## Keep building non-stop (autopilot)
+## The CTO never stops
+
+You talk to one CTO. It doesn't build inside your chat: when there's unblocked work it starts
+**build runs** in the background (`factory-run`), fresh non-interactive sessions of itself, one per
+batch. Each takes the frontier (open PRs, and `ready-for-build` / `in-progress` issues with no open
+blocker), builds it with engineers in parallel, reviews, merges, updates the state file, and exits;
+the next starts with an empty context. Between runs a plain `gh` check decides whether there's work,
+so looking costs no tokens, and your chat with the CTO stays small however long the project runs.
+
+It never waits for you. A question becomes a `ceo-decision` issue and the runs carry on with the
+rest; `factory-watch`, a token-free background check, wakes the chat CTO so it tells you, on your
+phone. Answer in the chat (or in the issue); instructions you give become `ceo-directive` issues that
+the next batch applies. Runs stop when there's no work (then check every 15 minutes), at a usage
+limit, after two runs without a merge, or after 20 runs; each run's one-line report goes to
+`.claude/factory-run.log`.
 
 ```bash
-factory-run            # CTO cycles until there's no unblocked work
-factory-run -w 15      # ...and then check GitHub every 15 minutes for new work
-factory-run --dry-run  # what counts as work right now
-factory-up -a          # CPO and CMO interactive, CTO on autopilot in its own window
+factory-run --dry-run   # what counts as work right now
+factory-run -w 15       # the same runs, without the chat CTO (e.g. on a server)
 ```
-
-Each cycle is a fresh, non-interactive CTO session: it takes the current frontier (open PRs, and
-`ready-for-build` / `in-progress` issues with no open blocker), builds it with engineers in parallel,
-reviews, merges, updates its state file, and exits. The next cycle starts with an empty context, so
-nothing piles up and nobody has to type `/clear`. Between cycles the script checks GitHub itself, so
-looking for work costs no tokens.
-
-With no CEO in the chat, the CTO turns every question into a `ceo-decision` issue with its
-recommendation and carries on with the rest; answer in the issue's comments (from the GitHub app on
-your phone) and the next cycle picks it up. It stops when there's no work (unless `-w`), at a usage
-limit, after two cycles without a merge, or after 20 cycles (`-n`). Each cycle's one-line report goes
-to `.claude/factory-run.log`.
 
 ## Talk to the leaders from your phone
 
@@ -171,7 +171,7 @@ to `.claude/factory-run.log`.
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
-ln -s ~/path/to/software-factory/scripts/factory-{up,run,usage} ~/.local/bin/   # once
+ln -s ~/path/to/software-factory/scripts/factory-{up,run,watch,usage} ~/.local/bin/   # once
 factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
 factory-up -M fable cto    # one session on another model (agents default to Opus)
