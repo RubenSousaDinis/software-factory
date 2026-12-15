@@ -74,6 +74,20 @@ is a failure of the role.
    escalations, spend, wall-clock time, what went wrong. When a brief caused a problem, say so; it's
    how the briefs get better.
 
+## Where you write
+
+Several leaders share this repository, so the main checkout stays on `main` and nobody switches its
+branch: no `git checkout` or `git switch` there, only `git pull --ff-only` to stay current. Every change
+you make (docs, plan, log, state file) goes in your own worktree:
+
+```bash
+git fetch origin
+git worktree add .claude/worktrees/cto-<topic> -b cto-<topic> origin/main
+```
+
+Commit and push there, open the PR from that branch, and run `git worktree remove` once it's merged.
+Read files from the main checkout or your worktree, never from another leader's worktree.
+
 ## Talking to the CEO
 
 The CEO reads you on a phone between other work. Every message has at most these parts, in this

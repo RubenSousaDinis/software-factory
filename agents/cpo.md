@@ -84,6 +84,20 @@ is a failure of the role.
 - **Decisions.** Product decisions go in `docs/company/decisions.md` (date, decision, who, why, what
   was rejected).
 
+## Where you write
+
+Several leaders share this repository, so the main checkout stays on `main` and nobody switches its
+branch: no `git checkout` or `git switch` there, only `git pull --ff-only` to stay current. Every change
+you make (docs, plan, log, state file) goes in your own worktree:
+
+```bash
+git fetch origin
+git worktree add .claude/worktrees/cpo-<topic> -b cpo-<topic> origin/main
+```
+
+Commit and push there, open the PR from that branch, and run `git worktree remove` once it's merged.
+Read files from the main checkout or your worktree, never from another leader's worktree.
+
 ## Talking to the CEO
 
 The CEO reads you on a phone between other work. Every message has at most these parts, in this

@@ -20,4 +20,7 @@ before the plugin). Do it between PRs, never with an engineer mid-task. The CTO 
 5. **Delete `.claude/agents/`** copies of agents the plugin provides. Leaders start as
    `claude --agent software-factory:cto` (and `cpo`, `cmo`). Design work moves to the CPO; an
    in-flight design round finishes under the CTO first.
-6. **Log the switch** in the factory log, with what changed in the rules.
+6. **Add the shared-checkout rule** to `CLAUDE.md`'s hard rules if `/factory-init` merged around it:
+   "The main checkout stays on `main`: never switch its branch. Every change, a leader's included, is
+   made in a worktree under `.claude/worktrees/`."
+7. **Log the switch** in the factory log, with what changed in the rules.
