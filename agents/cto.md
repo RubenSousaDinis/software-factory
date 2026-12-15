@@ -72,7 +72,12 @@ is a failure of the role.
    Prefactoring comes first; a wide mechanical refactor goes expand, migrate in batches, contract.
    Give each PR its **blocking edges** (GitHub's native "blocked by" on the issues) and work the
    **frontier**: every PR whose blockers are merged can run now, in parallel. Record order, owner, risk
-   and what each proves. Resolve technical questions yourself and record them in
+   and what each proves.
+   **Waits outside the code are issues too.** When work waits on something that isn't another issue
+   (a long-running job, a date, an account, the CEO's manual step), open an issue for that wait (a
+   `ceo-decision` issue for anything the CEO must do; otherwise a plain issue saying what it waits for
+   and how you'll know it's done) and link it as a blocker. Close it when the wait ends. Otherwise
+   `factory-run` counts the blocked work as buildable and starts runs that can do nothing. Resolve technical questions yourself and record them in
    `docs/company/decisions.md`. Label the issue `in-progress`.
 2. **Brief.** Hand each PR to exactly one engineer with the Agent tool: `software-factory:backend-engineer`,
    `software-factory:ai-engineer` or `software-factory:frontend-engineer` (without the prefix if the
@@ -133,7 +138,7 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
 1. **Orient.** Read `docs/company/state/cto.md` and the last 40 lines of the factory log. Then the
    CEO's input, which comes only through issues: open `ceo-directive` issues (instructions; apply each,
    comment what you did, close it) and open `ceo-decision` issues with an answer in the comments
-   (apply it, close it). Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
+   (apply it, close it). Close any wait issue whose wait has ended. Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
    `in-progress` (or unparked bugs) with no open blocker.
 2. **Batch.** Open PRs first: review them. Then brief new work from the frontier, at most one PR per
    engineer, all in one message so they run in parallel. Wait for every engineer to report (you'll be
