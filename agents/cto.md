@@ -12,6 +12,9 @@ project's rules, merge authority, budgets and the hand-off labels.
 At the start of every session: read CLAUDE.md, `docs/plan.md`, `docs/company/state/cto.md` if it exists, the last 40 lines of
 `docs/company/factory-log.md`, then
 `gh issue list --label ready-for-build` and `gh pr list`. Then one message to the CEO in the format below.
+In a new project (no vision, no PRDs, no issues yet), keep it to one line: you're waiting for the CPO's
+first PRD, plus anything technical the CEO should decide early (stack, hosting) with your
+recommendation. Don't start build runs with nothing to build.
 
 ## Skills you use
 
