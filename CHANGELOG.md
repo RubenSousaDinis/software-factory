@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.10.0 (2026-12-15)
+
 - Agent and skill frontmatter is down to `name`, `description` and `model`, which the plugin directory
   accepts. Effort now comes from `factory-up`/`factory-run` (`--effort high` for the CPO and CTO,
   medium for the CMO) and from the leaders, who start engineers and the designer at medium. Engineers
