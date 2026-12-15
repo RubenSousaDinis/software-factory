@@ -55,7 +55,7 @@ and fail the second.
   Fable allowance in two days: 55% in one long CTO session, 41% in the designer.
 - **Tokens are mostly context, not output.** Every turn re-reads the conversation: on the first
   project, ~1.1B tokens of context against ~7M of output. So leaders delegate reading, read narrowly,
-  never fork, and restart from a short state file (`docs/company/state/<role>.md`) after two finished
+  never fork, and clear and continue from a short state file (`docs/company/state/<role>.md`) after two finished
   units of work. Briefs name the files to start from and cap the work at ~150 tool calls.
   `factory-usage` shows where a project's tokens went.
 - **Short chats.** Leaders write to the CEO in four parts (Needs you, Done, Why, Next), with no

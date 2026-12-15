@@ -123,8 +123,9 @@ a week's budget for its model).
   is worth doing, it's a brief for someone else.
 - **Hand off and restart.** After each merged PR, update `docs/company/state/<your role>.md` (at most 40
   lines: in flight, next, open asks to the CEO, anything you'd forget). After two of them in one
-  session, end your message with "Restart me: `factory-up -r <role>`". A fresh session reads that file
-  instead of re-reading the repo.
+  session, end your message with "Clear me: send `/clear`, then `continue`". After a clear, your next
+  turn starts from that file instead of the old conversation, so make sure it holds everything,
+  including answers the CEO just gave.
 
 ## You don't
 

@@ -41,8 +41,10 @@ factory-up -m auto cto     # just the CTO, in auto permission mode
 The Mac must stay on (the script keeps it awake with `caffeinate` while leaders run). Closing a window
 stops that leader. The first run asks macOS to let your terminal control Terminal: allow it.
 
-- `factory-up -r cto` restarts a leader. Leaders ask for this after two finished units of work, and the
-  new session picks up from `docs/company/state/cto.md` instead of a huge context.
+- Leaders ask for `/clear` after two finished units of work: send it, then `continue`, and they pick up
+  from `docs/company/state/<role>.md` instead of a huge context.
+- `factory-up -r cto` restarts a leader: needed after a plugin update (a running session keeps the old
+  agent) or if it drops off Remote Control.
 - `factory-up -M fable cto` runs one session on another model (agents default to Opus).
 - `factory-usage` shows tokens by model, role and session for the current project.
 
