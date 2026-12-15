@@ -90,7 +90,7 @@ while [ "$cycle" -lt "$max" ]; do
   fi
   cycle=$((cycle + 1))
   say "cycle $cycle: $p open PR(s), $i unblocked issue(s)"
-  args=(-p --agent software-factory:cto --permission-mode auto --output-format json)
+  args=(-p --agent software-factory:cto --effort high --permission-mode auto --output-format json)
   [ -n "$model" ] && args+=(--model "$model")
   out="$(claude "${args[@]}" "$PROMPT" < /dev/null 2>&1)"; rc=$?
   result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"

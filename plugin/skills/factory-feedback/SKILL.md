@@ -1,11 +1,12 @@
 ---
 name: factory-feedback
 description: Draft feedback on the software factory itself (an agent's behaviour, cost, chat quality, setup) as an issue in the factory's GitHub repo, in its feedback format. The CEO runs it; nothing is filed without their yes.
-argument-hint: "One line on what went wrong or could be better"
-disable-model-invocation: true
 ---
 
 # factory-feedback
+
+Run this only when the CEO typed `/factory-feedback` (optionally followed by one line on what went
+wrong). Never start it on your own: if you loaded it without that command, stop and carry on.
 
 Turns friction with the factory into an issue its maintainers can act on, in the format of
 `.github/ISSUE_TEMPLATE/factory-feedback.yml` in the factory's repo. It's about the factory (agents,

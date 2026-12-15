@@ -6,6 +6,13 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Agent and skill frontmatter is down to `name`, `description` and `model`, which the plugin directory
+  accepts. Effort now comes from `factory-up`/`factory-run` (`--effort high` for the CPO and CTO,
+  medium for the CMO) and from the leaders, who start engineers and the designer at medium. Engineers
+  and the designer load Matt's skills at the start instead of having them preloaded.
+  `/factory-feedback` now refuses to run unless you typed it. If you start leaders by hand, add
+  `--effort high`.
+
 ## 0.9.1 (2026-12-15)
 
 - Fix: installing 0.9.0 failed without GitHub SSH keys; the marketplace now clones over HTTPS.

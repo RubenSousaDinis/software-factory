@@ -22,6 +22,9 @@ jobs:
           for f in plugin/agents/*.md plugin/skills/*/SKILL.md; do
             head -1 "$f" | grep -qx -- '---' || { echo "$f: no frontmatter"; exit 1; }
             grep -q '^name:' "$f" && grep -q '^description:' "$f" || { echo "$f: name or description missing"; exit 1; }
+            # The plugin directory refuses other keys from unverified publishers.
+            bad=$(awk 'NR==1{next} /^---$/{exit} /^[A-Za-z_-]+:/{sub(/:.*/,""); print}' "$f" | grep -vxE 'name|description|model' || true)
+            [ -z "$bad" ] || { echo "$f: frontmatter key(s) the directory refuses: $bad"; exit 1; }
           done
       - name: Scripts parse
         run: |

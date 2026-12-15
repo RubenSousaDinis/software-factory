@@ -11,6 +11,9 @@ release tag, so `main` can hold unreleased work.
   before every commit.
 - Script changes keep `.github/ci/smoke-linux.sh` passing (it runs in CI on Ubuntu); behaviour changes get a smoke test in a throwaway repo (`claude -p --agent software-factory:<role>`),
   and the README or `docs/how-it-works.md` say what changed when users would notice.
+- Agent and skill frontmatter holds only `name`, `description` and `model` (CI enforces it): the
+  directory refuses other keys. Effort goes in the scripts (`--effort`) and the Agent tool call;
+  skills an agent needs are loaded by a line at the top of its instructions.
 - Releases: `scripts/release <x.y.z>` (minor for behaviour changes, patch for fixes). It moves the
   changelog notes, bumps the versions, tags `software-factory--v<x.y.z>`, pushes, and publishes the
   GitHub Release. Don't bump versions or tag by hand.

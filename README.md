@@ -79,8 +79,8 @@ claude                   # then type: /factory-init
 
 ```bash
 factory-up               # CPO, CTO and CMO, each in its own window (tmux on Linux), reachable from your phone
-# or one at a time:
-claude --agent software-factory:cpo
+# or one at a time (factory-up sets the effort for you):
+claude --agent software-factory:cpo --effort high
 ```
 
 Start with the CPO: there's nothing to build until there's a vision and a first PRD.
