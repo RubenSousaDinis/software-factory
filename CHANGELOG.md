@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.8.0 (2026-12-15)
+
 - Linux: `factory-up` starts the leaders in tmux (session `factory-<project>`; `-t tmux` on a Mac too),
   and `factory-up` and `factory-run` keep the machine awake with `systemd-inhibit` where `caffeinate`
   doesn't exist. The CTO starts runs with plain `factory-run`.
