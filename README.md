@@ -5,14 +5,19 @@ own session, coordinate through GitHub issues; the people they lead do the work 
 work comes from [Matt Pocock's skills](https://github.com/mattpocock/skills): grilling before building,
 tracer-bullet slices, test-first, two-axis code review.
 
-```
-                      CEO (you)
-          ┌──────────────┼──────────────┐
-         CPO            CTO            CMO
-  what to build first  how it's built   users & revenue
-       │           ┌─────┼─────┐
-    Designer   Frontend Backend  AI
-               engineer engineer engineer
+```mermaid
+flowchart TD
+    CEO(["You, the CEO<br/>decide and unblock"])
+    CPO["CPO<br/>what to build first"]
+    CTO["CTO<br/>how it's built"]
+    CMO["CMO<br/>users and revenue"]
+    D["Designer"]
+    FE["Frontend engineer"]
+    BE["Backend engineer"]
+    AI["AI engineer"]
+    CEO --- CPO & CTO & CMO
+    CPO --> D
+    CTO --> FE & BE & AI
 ```
 
 | Agent | Model | Job | Skills it uses |
@@ -26,6 +31,25 @@ tracer-bullet slices, test-first, two-axis code review.
 The leaders are partners, not order-takers: they push back and propose improvements you didn't ask
 for, each backed by evidence marked *measured*, *observed* (with links) or *judgment*, and a
 confidence. Overrule them and they commit, logging their dissent in `docs/company/decisions.md`.
+
+## How a feature moves
+
+Leaders hand work to each other through GitHub labels, so the state of the company is always visible
+on the issues page.
+
+```mermaid
+flowchart TD
+    idea(["Your idea"]) --> grill["CPO grills you<br/>and researches"]
+    grill --> prd["PRD + issue<br/>ready-for-build"]
+    prd --> plan["CTO plans<br/>tracer-bullet PRs"]
+    plan --> build["Engineers build<br/>test-first, in parallel"]
+    build --> review{"CTO review<br/>standards + spec<br/>+ real run"}
+    review -- "missing evidence" --> build
+    review -- merged --> accept{"CPO walks the flow<br/>as a user"}
+    accept -- fails --> prd
+    accept -- passes --> shipped(["shipped"])
+    shipped --> cmo["CMO: changelog,<br/>who to tell"]
+```
 
 ## Install
 
@@ -63,7 +87,28 @@ Start with the CPO: there's nothing to build until there's a vision and a first 
 
 ## Examples
 
-### 1. A new idea, from grilling to shipped
+Quotes marked *real* are trimmed from actual sessions; the rest are illustrative.
+
+### 1. Day one: an empty project
+
+`factory-up` sends each leader a first message. In a project with no vision yet, the CPO doesn't
+report status, it starts grilling. *Real*, on a test repo whose only description was "a tiny
+command-line pomodoro timer in TypeScript":
+
+> New project: before anything gets built, let's pin down the idea.
+>
+> - **Who it's for:** developers who live in the terminal and don't want a GUI app or a browser tab for focus timing. Yes?
+> - **Their problem, in their words:** "I want to start a focus block without leaving my terminal, and know when it's over." Yes?
+> - **How they cope today:** phone timers, GUI apps, or `sleep 1500 && say done`. I'll check this in the evidence step. Yes?
+> - **Success:** you use it for 5 focus sessions a week for 2 weeks. Yes?
+> - **Smallest version:** `pomodoro start` runs 25 minutes, shows a countdown, then rings. Yes?
+> - …two more: why now, and what's out.
+>
+> Answer what you can; anything you skip, I'll take my recommendation.
+
+The CTO and CMO stay to one line each until there's a PRD to build or a user to sell to.
+
+### 2. A new idea, from grilling to shipped
 
 You, to the CPO:
 
@@ -89,10 +134,10 @@ with the test seam; the engineer builds it test-first with `tdd`. The CTO review
 walks the flow in the real interface and labels it `shipped`. The CMO writes the changelog line and
 asks who to show it to.
 
-### 2. Push-back
+### 3. Push-back
 
 You, to the CMO: *"Let's spend the next two weeks polishing the onboarding animations before we tell
-anyone about the product."* Its reply, from a test run (trimmed):
+anyone about the product."* *Real*, from a test run:
 
 > **Claim:** Two weeks on onboarding animations before anyone has seen the product is the wrong order.
 > **Evidence:** *Judgment:* we don't know where users drop off; feedback from five real users would
@@ -100,10 +145,10 @@ anyone about the product."* Its reply, from a test run (trimmed):
 > **Confidence:** Medium. I'd change my mind if real users had told us onboarding is confusing.
 > **Instead:** This week, I draft messages for 5 to 10 people you know. You send them.
 
-### 3. What a leader's message looks like
+### 4. What a leader's message looks like
 
-From the CTO on [jobs-rag](https://github.com/RubenSousaDinis/jobs-rag), the first project built with
-the factory (trimmed):
+*Real*, from the CTO on [jobs-rag](https://github.com/RubenSousaDinis/jobs-rag), the first project
+built with the factory:
 
 > **Needs you:**
 > 1. The example match anyone can see: about $0.08 a day and about 1 day to build. I recommend yes. Yes?
@@ -116,14 +161,25 @@ the factory (trimmed):
 
 No commands, logs or diffs in the chat: the evidence is in the PRs and the factory log.
 
-### 4. A bug
+### 5. The CTO refuses to waste tokens
+
+*Real*, from the same project, after a restart with four issues open:
+
+> I won't restart the automated build runs. **Claim:** they'd burn tokens with nothing to show.
+> **Evidence:** the 4 open issues all wait on the embedding run (about 5 days left) or on your labels
+> (*measured*: the issue bodies and the build log). **Confidence:** high. A new issue ready to build
+> would change my mind. OK?
+
+Since then, a wait like that becomes its own blocking issue, so the work check agrees with the CTO.
+
+### 6. A bug
 
 Anyone files an issue labelled `bug`. When a few pile up, the CTO asks you to run `/triage` in its
 session: Matt's triage reproduces each one, asks what it can't find out, and writes an agent-ready
 brief. The engineer follows `diagnosing-bugs` before touching code, and the fix lands with the test
 that would have caught it.
 
-### 5. Something too big for one plan
+### 7. Something too big for one plan
 
 "Add payments" has too many unknowns for a PRD. The CPO or CTO asks you to run `/wayfinder`: it opens
 a map issue of decision tickets (research, prototype, grilling, task) that you resolve one at a time
@@ -159,6 +215,26 @@ phone. Answer in the chat (or in the issue); instructions you give become `ceo-d
 the next batch applies. Runs stop when there's no work (then check every 15 minutes), at a usage
 limit, after two runs without a merge, or after 20 runs; each run's one-line report goes to
 `.claude/factory-run.log`.
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant CTO as CTO (your chat)
+    participant W as factory-watch
+    participant R as Build runs
+    participant GH as GitHub
+    CTO->>R: start (detached) when there's unblocked work
+    CTO->>W: wait in the background (no tokens)
+    loop one fresh session per batch
+        R->>GH: take unblocked issues and open PRs
+        R->>R: brief engineers, review, merge
+        R->>GH: questions become ceo-decision issues
+    end
+    W-->>CTO: wake on a question, a finished batch, or a stop
+    CTO->>You: one short message
+    You->>CTO: answer or instruction, any time
+    CTO->>GH: comment on the ceo-decision, or open a ceo-directive
+```
 
 ```bash
 factory-run --dry-run   # what counts as work right now
