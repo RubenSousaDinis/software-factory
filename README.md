@@ -279,6 +279,16 @@ Read this before you start it on a repo you care about.
 - **Nothing is sent anywhere else.** `factory-usage` reads local transcripts only; `/factory-feedback`
   files an issue here only after you say yes to the draft.
 
+## Data it reads, stores and sends
+
+- **Stored in your repo only:** product, marketing and company docs, including the CMO's list of people
+  to contact (`docs/marketing/first-users.md`: names, and links or emails you give it) and drafts
+  addressed to them. The factory has no server and keeps nothing anywhere else.
+- **Sent to GitHub** with your `gh` login: issues, PRs, comments and labels in your project's repo.
+- **Sent to websites:** research fetches public pages and runs web searches.
+- **Sent to this repo:** `/factory-feedback` files an issue here only after you approve the draft, with
+  secrets and personal details removed.
+
 ## Feedback on the factory
 
 When an agent does something wrong, costs too much, or writes you a wall of text, run

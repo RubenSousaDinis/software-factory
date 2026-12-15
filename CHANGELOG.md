@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- README: what data the factory reads, stores and sends, and where.
+
 ## 0.10.0 (2026-12-15)
 
 - Agent and skill frontmatter is down to `name`, `description` and `model`, which the plugin directory
