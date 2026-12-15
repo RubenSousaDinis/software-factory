@@ -1,0 +1,35 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifests parse and versions agree
+        run: |
+          set -e
+          jq empty .claude-plugin/plugin.json .claude-plugin/marketplace.json
+          pv=$(jq -r .version .claude-plugin/plugin.json)
+          mv=$(jq -r '.plugins[] | select(.name=="software-factory") | .version // empty' .claude-plugin/marketplace.json)
+          if [ -n "$mv" ] && [ "$mv" != "$pv" ]; then echo "plugin.json $pv != marketplace $mv"; exit 1; fi
+      - name: Agents and skills have frontmatter
+        run: |
+          set -e
+          for f in agents/*.md skills/*/SKILL.md; do
+            head -1 "$f" | grep -qx -- '---' || { echo "$f: no frontmatter"; exit 1; }
+            grep -q '^name:' "$f" && grep -q '^description:' "$f" || { echo "$f: name or description missing"; exit 1; }
+          done
+      - name: Scripts parse
+        run: |
+          set -e
+          for f in scripts/*; do
+            if head -1 "$f" | grep -q bash; then bash -n "$f"; else python3 -m py_compile "$f"; fi
+          done
+      - name: Issue form parses
+        run: python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/ISSUE_TEMPLATE/*.yml')]"
+      - name: Changelog has an Unreleased section
+        run: grep -q '^## Unreleased' CHANGELOG.md

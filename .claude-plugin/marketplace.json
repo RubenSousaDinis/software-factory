@@ -1,11 +1,14 @@
 {
   "name": "software-factory",
-  "owner": { "name": "Rúben Sousa Dinis" },
+  "owner": {
+    "name": "Rúben Sousa Dinis"
+  },
   "plugins": [
     {
       "name": "software-factory",
       "source": "./",
       "description": "CPO, CTO and CMO agents leading a designer and three engineers, coordinated through GitHub issues."
     }
-  ]
+  ],
+  "description": "An AI software company in Claude Code: CPO, CTO and CMO agents leading a designer and three engineers, coordinated through GitHub issues."
 }

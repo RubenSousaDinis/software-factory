@@ -268,6 +268,19 @@ have happened, measured evidence (`factory-usage` numbers, review rounds), the i
 and versions. It strips secrets, personal data and private project details, shows you the draft, and
 files it in this repo only when you say yes. You can also open the form from the Issues tab.
 
+## Updates and releases
+
+Installs follow releases, not `main`: the marketplace points at the latest
+[release](https://github.com/RubenSousaDinis/software-factory/releases) tag. To update:
+
+```bash
+claude plugin marketplace update software-factory
+claude plugin update software-factory@software-factory   # then restart the leaders: factory-up -r
+```
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Maintainers release with
+`scripts/release <version>`.
+
 ## Requirements
 
 Claude Code with access to the models above (or edit `model:` in `agents/*.md`), the GitHub CLI (`gh`)

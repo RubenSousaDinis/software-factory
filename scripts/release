@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# release: cut a software-factory release.
+#
+# Usage: scripts/release <version> [--dry-run]
+#
+# 1. Checks: on main, clean, up to date with origin, version is new and semver.
+# 2. Moves CHANGELOG.md's "Unreleased" notes under "<version> (<date>)" (refuses if there are none).
+# 3. Sets the version in plugin.json and the marketplace entry, and points the entry's source at the
+#    tag software-factory--v<version>, so installs get this release, not later work on main.
+# 4. Validates, commits "Release <version>", tags with `claude plugin tag`, pushes both.
+# 5. Publishes a GitHub Release with that changelog section as its notes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ver="${1:-}"; dry=0; [ "${2:-}" = "--dry-run" ] && dry=1
+[[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: scripts/release <x.y.z> [--dry-run]"; exit 2; }
+name="$(jq -r .name .claude-plugin/plugin.json)"
+repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+tag="$name--v$ver"
+
+[ "$(git branch --show-current)" = main ] || { echo "release: switch to main first"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "release: commit or stash your changes first"; exit 1; }
+git fetch -q origin main
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "release: main isn't in sync with origin/main"; exit 1; }
+git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "release: $tag already exists"; exit 1; }
+last="$(git tag -l "$name--v*" | sed "s/^$name--v//" | sort -V | tail -1)"
+base="${last:-0.0.0}"
+if [ "$ver" = "$base" ] || [ "$(printf '%s\n%s\n' "$base" "$ver" | sort -V | tail -1)" != "$ver" ]; then
+  echo "release: $ver must be newer than the last release (${last:-none})"; exit 1
+fi
+
+notes="$(awk '/^## Unreleased/{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')"
+[ -n "$(printf '%s' "$notes" | tr -d '[:space:]')" ] || { echo "release: nothing under '## Unreleased' in CHANGELOG.md"; exit 1; }
+
+echo "Releasing $name $ver ($tag) to $repo"; printf '%s\n' "$notes"
+[ "$dry" = 1 ] && { echo "(dry run: nothing changed)"; exit 0; }
+
+today="$(date +%Y-%m-%d)"
+python3 - "$ver" "$today" <<'PY'
+import sys,re
+ver,today=sys.argv[1],sys.argv[2]
+s=open('CHANGELOG.md').read()
+s=s.replace('## Unreleased\n', f'## Unreleased\n\n## {ver} ({today})\n',1)
+open('CHANGELOG.md','w').write(s)
+PY
+tmp="$(mktemp)"
+jq --arg v "$ver" '.version=$v' .claude-plugin/plugin.json > "$tmp" && mv "$tmp" .claude-plugin/plugin.json
+jq --arg v "$ver" --arg t "$tag" --arg r "$repo" --arg n "$name" \
+  '.plugins |= map(if .name==$n then .version=$v | .source={"source":"github","repo":$r,"ref":$t} else . end)' \
+  .claude-plugin/marketplace.json > "$tmp" && mv "$tmp" .claude-plugin/marketplace.json
+
+claude plugin validate . >/dev/null 2>&1 || { claude plugin validate .; echo "release: validation failed; revert with git checkout ."; exit 1; }
+git commit -qam "Release $ver"
+claude plugin tag . -m "$name %s" >/dev/null
+git push -q origin main "$tag"
+printf '%s\n' "$notes" > "$tmp"
+gh release create "$tag" --title "$name $ver" --notes-file "$tmp" >/dev/null
+rm -f "$tmp"
+echo "Released $tag: $(gh release view "$tag" --json url -q .url)"
+echo "Users update with: claude plugin marketplace update $name && claude plugin update $name@$name"

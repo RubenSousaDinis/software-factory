@@ -1,0 +1,57 @@
+# Changelog
+
+Every change to the factory adds a line under **Unreleased**. `scripts/release <version>` turns that
+section into the release notes. Versions follow semver: a minor bump changes how agents behave, a
+patch fixes something without changing the workflow.
+
+## Unreleased
+
+- Releases: `scripts/release` tags `software-factory--v<version>`, publishes a GitHub Release from
+  this changelog, and points the marketplace at the tag, so installs get the latest release rather
+  than whatever is on `main`.
+- CI checks every push: manifests parse, versions agree, scripts pass `bash -n`, and the changelog has
+  an Unreleased section.
+
+## 0.6.2 (2026-12-15)
+
+- The CTO turns waits outside the code (a long job, a date, the CEO's manual step) into blocking
+  issues, so the work check stops counting blocked work as buildable.
+- `factory-up` sends each leader a first message, so they start working right away.
+- In an empty project the CPO opens with the first grilling round; the CTO and CMO stay to one line.
+- README: Mermaid diagrams and real examples.
+
+## 0.6.0 (2026-12-15)
+
+- One CTO that never stops: from its chat it starts `factory-run` build runs (one fresh session per
+  batch) and `factory-watch` (a token-free background check that wakes it to tell the CEO things).
+- The CEO never blocks the work: questions become `ceo-decision` issues, instructions become
+  `ceo-directive` issues.
+
+## 0.5.0 (2026-12-15)
+
+- `factory-run`: the CTO building non-stop in fresh, non-interactive sessions while GitHub shows
+  unblocked work.
+
+## 0.4.0 (2026-12-15)
+
+- The factory follows Matt Pocock's skills: the CPO grills every new idea, the CTO plans tracer-bullet
+  PRs and reviews with `code-review`, engineers build test-first with `tdd`.
+- `/factory-feedback` drafts a redacted feedback issue in the factory's issue form.
+- Scripts moved from `bin/` to `scripts/`.
+
+## 0.3.x (2026-12-14 to 2026-12-15)
+
+- All agents default to Opus; Fable is opt-in per session. Leaders write to the CEO in four short
+  parts (Needs you, Done, Why, Next), keep their context small, and hand off through a state file.
+- Leaders write in their own worktrees; the main checkout stays on `main`.
+- `factory-up` (leaders reachable from the phone through Remote Control) and `factory-usage`.
+
+## 0.2.0 (2026-12-12)
+
+- The leaders push back and propose, with evidence. The CPO brainstorms every new idea first; the CMO
+  pushes for users and revenue.
+
+## 0.1.0 (2026-12-12)
+
+- CPO, CTO and CMO leading a designer and three engineers, coordinated through GitHub labels, and
+  `/factory-init`.
