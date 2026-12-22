@@ -6,6 +6,10 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Fix: on macOS, a one-key prompt in a new Terminal window (oh-my-zsh's update question) ate the first
+  letter of the command `factory-up` typed, so the leader started in the wrong folder and its agent
+  wasn't found. The command now starts with a space for such a prompt to swallow.
+
 ## 0.13.0 (2026-12-22)
 
 - `factory-new [dir]`: one command for a new project. It creates the git repo and a private GitHub repo

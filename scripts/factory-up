@@ -111,8 +111,9 @@ for r in "${roles[@]}"; do
       tmux new-session -d -s "$session" -n "$r" "$tcmd"
     fi
   else
-    # Escape for an AppleScript string literal.
-    as="${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
+    # Escape for an AppleScript string literal. The leading space is eaten by any one-key prompt the new
+    # shell shows first (oh-my-zsh's "update? [Y/n]"), instead of the first letter of `cd`.
+    as=" ${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
     osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null
   fi
   echo "started: $name"
