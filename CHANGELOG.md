@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.14.0 (2026-12-22)
+
 - `factory-up` opens the leaders as tabs in the window you ran it from: iTerm or Terminal (Terminal
   needs Accessibility access once). From an editor's terminal it still opens Terminal windows;
   `-t iterm|terminal|windows|tmux` picks explicitly.
