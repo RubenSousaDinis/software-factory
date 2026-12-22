@@ -2,12 +2,13 @@
 # factory-up: start the factory's leaders, each in its own window with Remote Control on, so you can
 # talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
 #
-# Usage: factory-up [-C dir] [-t iterm|terminal|windows|tmux] [-m permission-mode] [-M model] [-r] [-n] [role ...]
+# Usage: factory-up [-C dir] [-t iterm|iterm-tabs|terminal|windows|tmux] [-m mode] [-M model] [-r] [-n] [role ...]
 #   -C dir    project to run in (default: current directory)
-#   -t how    where the leaders open (default: tabs in the terminal you ran this from):
-#             iterm: a tab each in iTerm's current window; terminal: a tab each in Terminal's front
-#             window; windows: a new Terminal window each; tmux: a window each in the tmux session
-#             factory-<project> (the default on Linux and inside tmux)
+#   -t how    where the leaders open (default: picked from the terminal you ran this from):
+#             iterm: split this iTerm tab into panes, the first leader in this pane (iTerm default);
+#             iterm-tabs: a tab each in iTerm's current window; terminal: a tab each in Terminal's
+#             front window (Terminal default); windows: a new Terminal window each (from other apps);
+#             tmux: a window each in the tmux session factory-<project> (Linux and inside tmux)
 #   -m mode   permission mode for each leader (e.g. auto, acceptEdits; default: your settings)
 #   -M model  model override, e.g. fable for a hard planning session (default: the agent's, Opus)
 #             Effort: high for the CPO and CTO, medium for the CMO.
@@ -28,7 +29,7 @@ while getopts "C:t:m:M:rnh" opt; do
     M) model="$OPTARG" ;;
     r) restart=1 ;;
     n) runs=0 ;;
-    h) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    h) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
 done
@@ -46,10 +47,42 @@ if [ -z "$how" ]; then
   fi
 fi
 case "$how" in
-  iterm|terminal|windows) [ "$(uname)" = Darwin ] || { echo "factory-up: -t $how needs macOS; use -t tmux"; exit 2; } ;;
+  iterm|iterm-tabs|terminal|windows) [ "$(uname)" = Darwin ] || { echo "factory-up: -t $how needs macOS; use -t tmux"; exit 2; } ;;
   tmux) command -v tmux >/dev/null || { echo "factory-up: tmux not found. Install it (apt install tmux, dnf install tmux, brew install tmux)."; exit 1; } ;;
-  *) echo "factory-up: -t takes iterm, terminal, windows or tmux"; exit 2 ;;
+  *) echo "factory-up: -t takes iterm, iterm-tabs, terminal, windows or tmux"; exit 2 ;;
 esac
+# Splitting needs this pane's iTerm id; without it (not run from iTerm), fall back to tabs.
+pane="${ITERM_SESSION_ID#*:}"
+[ "$how" = iterm ] && [ -z "${ITERM_SESSION_ID:-}" ] && how=iterm-tabs
+
+# Split the iTerm pane with this unique id, type a command into the new pane, print the new pane's id.
+iterm_split() { # id vertically|horizontally applescript-escaped-command
+  osascript - "$1" "$2" "$3" <<'APPLESCRIPT'
+on run argv
+  set {target, way, cmd} to argv
+  tell application "iTerm2"
+    repeat with w in windows
+      repeat with t in tabs of w
+        repeat with x in sessions of t
+          if unique id of x is target then
+            tell x
+              if way is "vertically" then
+                set s to (split vertically with default profile)
+              else
+                set s to (split horizontally with default profile)
+              end if
+            end tell
+            tell s to write text cmd
+            return unique id of s
+          end if
+        end repeat
+      end repeat
+    end repeat
+  end tell
+  error "pane not found"
+end run
+APPLESCRIPT
+}
 command -v claude >/dev/null || { echo "factory-up: claude not on PATH"; exit 1; }
 dir="$(cd "$dir" && pwd)"
 project="$(basename "$dir")"
@@ -97,6 +130,7 @@ done
 # The plugin's text names no commands, so the CTO gets them here, with the request to start the runs.
 RUN_COMMANDS="Runs are already going if .claude/factory-run.lock holds the pid of a live factory-run (check: ps -p <pid> -o command= | grep -q factory-run). Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 & ; there's work if factory-run --dry-run reports any. Watch: run factory-watch as a background Bash task with timeout 7200000, and start it again after each wake. Stop runs only if I agree: kill the pid in the lock file."
 
+here_cmd=""; last_pane=""
 for r in "${roles[@]}"; do
   case " ${running[*]-} " in *" $r "*) continue ;; esac
   name="$project $(echo "$r" | tr a-z A-Z)"
@@ -125,6 +159,13 @@ for r in "${roles[@]}"; do
     as=" ${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
     case "$how" in
       iterm)
+        # The first leader runs in this pane once the others are open; the second splits it to the
+        # right, the rest stack below the second.
+        if [ -z "$here_cmd" ]; then here_cmd="$cmd"; echo "here: $name"; continue
+        elif [ -z "$last_pane" ]; then last_pane="$(iterm_split "$pane" vertically " $cmd")"
+        else last_pane="$(iterm_split "$last_pane" horizontally " $cmd")"
+        fi ;;
+      iterm-tabs)
         osascript -e "tell application \"iTerm2\" to tell current window to tell current session of (create tab with default profile) to write text \"$as\"" >/dev/null ;;
       terminal)
         # Terminal has no "new tab" command: press Cmd-T in its front window, then type into that tab.
@@ -145,3 +186,6 @@ done
 
 [ "$how" = tmux ] && echo "Watch them here: tmux attach -t $session  (detach with Ctrl-b d; they keep running)"
 echo "Open the Claude app → Code on your phone; the sessions are listed by name."
+# The first leader takes over this pane.
+[ -n "$here_cmd" ] && exec bash -c "$here_cmd"
+exit 0
