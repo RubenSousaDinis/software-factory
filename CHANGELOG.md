@@ -6,6 +6,10 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- `factory-up` opens the leaders as tabs in the window you ran it from: iTerm or Terminal (Terminal
+  needs Accessibility access once). From an editor's terminal it still opens Terminal windows;
+  `-t iterm|terminal|windows|tmux` picks explicitly.
+
 ## 0.13.1 (2026-12-22)
 
 - Fix: on macOS, a one-key prompt in a new Terminal window (oh-my-zsh's update question) ate the first

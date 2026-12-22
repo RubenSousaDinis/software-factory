@@ -256,8 +256,9 @@ factory-run -w 15       # the same runs, without the chat CTO (e.g. on a server)
 
 ## Talk to the leaders from your phone
 
-`scripts/factory-up` starts each leader in its own window with Remote Control on: a Terminal window
-each on macOS, a tmux window each on Linux (session `factory-<project>`; `-t tmux` on a Mac too).
+`scripts/factory-up` starts each leader with Remote Control on, as a tab in the window you ran it
+from (iTerm or Terminal; Terminal asks for Accessibility access once), or a tmux window on Linux. From
+an editor's terminal it opens Terminal windows; `-t iterm|terminal|windows|tmux` picks explicitly.
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash

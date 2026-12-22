@@ -2,10 +2,12 @@
 # factory-up: start the factory's leaders, each in its own window with Remote Control on, so you can
 # talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
 #
-# Usage: factory-up [-C dir] [-t terminal|tmux] [-m permission-mode] [-M model] [-r] [-n] [role ...]
+# Usage: factory-up [-C dir] [-t iterm|terminal|windows|tmux] [-m permission-mode] [-M model] [-r] [-n] [role ...]
 #   -C dir    project to run in (default: current directory)
-#   -t how    terminal: a Terminal.app window each (macOS default); tmux: a window each in the tmux
-#             session factory-<project> (Linux default, and inside tmux)
+#   -t how    where the leaders open (default: tabs in the terminal you ran this from):
+#             iterm: a tab each in iTerm's current window; terminal: a tab each in Terminal's front
+#             window; windows: a new Terminal window each; tmux: a window each in the tmux session
+#             factory-<project> (the default on Linux and inside tmux)
 #   -m mode   permission mode for each leader (e.g. auto, acceptEdits; default: your settings)
 #   -M model  model override, e.g. fable for a hard planning session (default: the agent's, Opus)
 #             Effort: high for the CPO and CTO, medium for the CMO.
@@ -26,7 +28,7 @@ while getopts "C:t:m:M:rnh" opt; do
     M) model="$OPTARG" ;;
     r) restart=1 ;;
     n) runs=0 ;;
-    h) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    h) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) exit 2 ;;
   esac
 done
@@ -34,12 +36,19 @@ shift $((OPTIND - 1))
 roles=("$@"); [ ${#roles[@]} -eq 0 ] && roles=(cpo cto cmo)
 
 if [ -z "$how" ]; then
-  if [ -n "${TMUX:-}" ] || [ "$(uname)" != Darwin ]; then how=tmux; else how=terminal; fi
+  if [ -n "${TMUX:-}" ] || [ "$(uname)" != Darwin ]; then how=tmux
+  else
+    case "${TERM_PROGRAM:-}" in
+      iTerm.app) how=iterm ;;
+      Apple_Terminal) how=terminal ;;
+      *) how=windows ;;   # an editor's terminal or another app: separate Terminal windows
+    esac
+  fi
 fi
 case "$how" in
-  terminal) [ "$(uname)" = Darwin ] || { echo "factory-up: -t terminal needs macOS; use -t tmux"; exit 2; } ;;
+  iterm|terminal|windows) [ "$(uname)" = Darwin ] || { echo "factory-up: -t $how needs macOS; use -t tmux"; exit 2; } ;;
   tmux) command -v tmux >/dev/null || { echo "factory-up: tmux not found. Install it (apt install tmux, dnf install tmux, brew install tmux)."; exit 1; } ;;
-  *) echo "factory-up: -t takes terminal or tmux"; exit 2 ;;
+  *) echo "factory-up: -t takes iterm, terminal, windows or tmux"; exit 2 ;;
 esac
 command -v claude >/dev/null || { echo "factory-up: claude not on PATH"; exit 1; }
 dir="$(cd "$dir" && pwd)"
@@ -114,7 +123,22 @@ for r in "${roles[@]}"; do
     # Escape for an AppleScript string literal. The leading space is eaten by any one-key prompt the new
     # shell shows first (oh-my-zsh's "update? [Y/n]"), instead of the first letter of `cd`.
     as=" ${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
-    osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null
+    case "$how" in
+      iterm)
+        osascript -e "tell application \"iTerm2\" to tell current window to tell current session of (create tab with default profile) to write text \"$as\"" >/dev/null ;;
+      terminal)
+        # Terminal has no "new tab" command: press Cmd-T in its front window, then type into that tab.
+        # Needs Accessibility access for your terminal the first time; without it, a window instead.
+        if ! osascript -e 'tell application "Terminal" to activate' \
+             -e 'tell application "System Events" to tell process "Terminal" to keystroke "t" using command down' \
+             -e 'delay 0.4' \
+             -e "tell application \"Terminal\" to do script \"$as\" in selected tab of front window" >/dev/null 2>&1; then
+          echo "factory-up: couldn't open a tab (allow your terminal under System Settings → Privacy & Security → Accessibility); using a window"
+          osascript -e "tell application \"Terminal\" to do script \"$as\"" >/dev/null
+        fi ;;
+      windows)
+        osascript -e "tell application \"Terminal\" to do script \"$as\"" -e 'tell application "Terminal" to activate' >/dev/null ;;
+    esac
   fi
   echo "started: $name"
 done
