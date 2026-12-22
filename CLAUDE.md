@@ -11,6 +11,9 @@ release tag, so `main` can hold unreleased work.
   before every commit.
 - Script changes keep `.github/ci/smoke-linux.sh` passing (it runs in CI on Ubuntu); behaviour changes get a smoke test in a throwaway repo (`claude -p --agent software-factory:<role>`),
   and the README or `docs/how-it-works.md` say what changed when users would notice.
+- Text under `plugin/` names no commands, CLI flags, `$VARIABLES`, settings files or the project rules
+  file by name (CI checks it): the directory refuses them. Describe the action in words; exact commands
+  go in `scripts/` (e.g. `factory-up` hands the CTO its run commands) or the top-level README.
 - Agent and skill frontmatter holds only `name`, `description` and `model` (CI enforces it): the
   directory refuses other keys. Effort goes in the scripts (`--effort`) and the Agent tool call;
   skills an agent needs are loaded by a line at the top of its instructions.

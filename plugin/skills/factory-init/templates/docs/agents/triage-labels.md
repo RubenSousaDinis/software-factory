@@ -15,4 +15,4 @@ Matt Pocock's skills speak in five canonical triage roles. This maps them to the
 Category roles: `bug` → `bug`, `enhancement` → `feature`.
 
 The factory's own flow labels (`in-progress`, `needs-acceptance`, `shipped`, `marketing`) sit on top;
-see CLAUDE.md.
+see the project rules.

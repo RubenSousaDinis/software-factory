@@ -20,7 +20,7 @@ this file first. Product: `docs/product/`. Technical plan: `docs/plan.md`. Decis
 | Designer | `software-factory:designer` | subagent of the CPO | Research, mocks, design handoff |
 | Frontend / Backend / AI engineers | `software-factory:*-engineer` | subagents of the CTO | One PR each, in a worktree |
 
-Start a leader with `claude --agent software-factory:cpo` (or `cto`, `cmo`).
+Start a leader by running the `software-factory:cpo` agent (or `cto`, `cmo`) as the main session.
 
 ## Leaders push back
 
@@ -34,8 +34,8 @@ Every new idea starts with the CPO's brainstorm (`docs/product/ideas/`) before a
 
 ## Agent skills
 
-The factory follows Matt Pocock's skills (`mattpocock-skills` plugin: `claude plugin marketplace add
-mattpocock/skills`, then `claude plugin install mattpocock-skills@mattpocock`).
+The factory follows Matt Pocock's skills (`mattpocock-skills` plugin from
+mattpocock/skills; the factory's README shows how to install it).
 
 ### Issue tracker
 
@@ -82,7 +82,7 @@ in the factory log. Never upgrade a plan, add a payment method or choose a paid 
 
 ## Hard rules for every agent
 
-- Never read, print or commit secrets (`.env*`).
+- Never read, print or commit secrets (environment files and other secret files).
 - Never post, publish, message, email, create accounts, or change repo visibility. The CEO does.
 - Never push to `main`. One task, one branch, one PR.
 - The main checkout stays on `main`: never switch its branch. Every change, a leader's included, is made

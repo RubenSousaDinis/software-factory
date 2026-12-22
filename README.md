@@ -217,6 +217,16 @@ the next batch applies. Runs stop when there's no work (then check every 15 minu
 limit, after two runs without a merge, or after 20 runs; each run's one-line report goes to
 `.claude/factory-run.log`.
 
+If you start the CTO by hand instead of with `factory-up`, ask it to start the runs and paste these:
+
+```text
+Runs are already going if .claude/factory-run.lock holds the pid of a live factory-run
+(check: ps -p <pid> -o command= | grep -q factory-run).
+Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 &   (work exists if factory-run --dry-run reports any)
+Watch: run factory-watch as a background Bash task with timeout 7200000; start it again after each wake.
+Stop runs only if I agree: kill the pid in the lock file.
+```
+
 ```mermaid
 sequenceDiagram
     actor You

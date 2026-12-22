@@ -26,6 +26,12 @@ jobs:
             bad=$(awk 'NR==1{next} /^---$/{exit} /^[A-Za-z_-]+:/{sub(/:.*/,""); print}' "$f" | grep -vxE 'name|description|model' || true)
             [ -z "$bad" ] || { echo "$f: frontmatter key(s) the directory refuses: $bad"; exit 1; }
           done
+      - name: Plugin text has no commands (the plugin directory refuses them)
+        run: |
+          set -e
+          if grep -rnE 'CLAUDE\.md|AGENTS\.md|`(git|gh|claude|nohup|ps|kill|npm|npx|pnpm|brew|pip|grep)\b[^`]*`|(^|[^a-z0-9-])--[a-z][a-z-]+|\$[A-Z_{][A-Za-z_}]*|\.env|run_in_background|isolation:|effort: "|settings\.json|\.mcp\.json|/plugin install|factory-(run|watch|up|usage)|\bgh\b' plugin/agents plugin/skills plugin/README.md; then
+            echo "Describe these in words; commands belong in scripts/ or the top-level README."; exit 1
+          fi
       - name: Scripts parse
         run: |
           set -e

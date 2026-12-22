@@ -20,6 +20,8 @@ grep -q "tmux attach -t factory-my-proj" <<<"$out"
 sleep 1
 [ "$(tmux list-windows -t '=factory-my-proj' -F '#W' | sort | tr '\n' ' ')" = "cpo cto " ] || { echo "FAIL: windows"; tmux list-windows -a; exit 1; }
 pgrep -f -- '--agent software-factory:cto .*--remote-control my.proj CTO' >/dev/null || { echo "FAIL: cto not running"; exit 1; }
+pgrep -fa -- 'bin/claude --agent software-factory:cto ' | grep -q 'nohup factory-run -w 15' || { echo "FAIL: CTO opening message lacks the run commands"; pgrep -fa claude; exit 1; }
+pgrep -fa -- 'bin/claude --agent software-factory:cpo ' | grep -q 'nohup' && { echo "FAIL: CPO got run commands"; exit 1; }
 
 out="$("$up" -C "$tmp/my.proj" cto)"; echo "$out"
 grep -q "already running: my.proj CTO" <<<"$out" || { echo "FAIL: duplicate start"; exit 1; }

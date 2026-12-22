@@ -85,6 +85,9 @@ for r in "${roles[@]}"; do
   fi
 done
 
+# The plugin's text names no commands, so the CTO gets them here, with the request to start the runs.
+RUN_COMMANDS="Runs are already going if .claude/factory-run.lock holds the pid of a live factory-run (check: ps -p <pid> -o command= | grep -q factory-run). Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 & ; there's work if factory-run --dry-run reports any. Watch: run factory-watch as a background Bash task with timeout 7200000, and start it again after each wake. Stop runs only if I agree: kill the pid in the lock file."
+
 for r in "${roles[@]}"; do
   case " ${running[*]-} " in *" $r "*) continue ;; esac
   name="$project $(echo "$r" | tr a-z A-Z)"
@@ -97,7 +100,7 @@ for r in "${roles[@]}"; do
   # waiting for the CEO to say something.
   first="Session start: do your session-start steps, then message me."
   # Running factory-up is the CEO asking for the non-stop factory, so the CTO's opening message says so.
-  [ "$r" = cto ] && [ "$runs" = 1 ] && first="Session start: do your session-start steps, then start the build runs and the watcher if there's work, then message me."
+  [ "$r" = cto ] && [ "$runs" = 1 ] && first="Session start: do your session-start steps. Then start the build runs and the watcher if there's work, then message me. $RUN_COMMANDS"
   cmd+=" $(printf %q "$first")"
   if [ "$how" = tmux ]; then
     # Keep the window open if claude exits, so its last words can be read.

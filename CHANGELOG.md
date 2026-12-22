@@ -6,6 +6,10 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- The agents' and skills' instructions describe git and GitHub actions in words instead of quoting
+  commands, so the plugin directory accepts them; the agents do the same work. The CTO gets the build-run
+  commands from `factory-up`'s opening message (or from the README if you start it by hand).
+
 - Fix (#1): build runs no longer lose an engineer's work when the run ends first. The CTO starts
   engineers in the foreground during build runs (still in parallel), so the run can't end while one
   works; engineers commit `wip:` every 10 minutes; `factory-run` hands branches an interrupted run left

@@ -5,28 +5,27 @@ description: Set up the software factory (CPO, CTO and CMO agents leading a desi
 
 # factory-init
 
-Sets up this repository for the software factory: the company rules every agent reads (`CLAUDE.md`),
+Sets up this repository for the software factory: the company rules every agent reads (the project rules file at the repository root, the one Claude Code loads at the start of every session),
 the product, marketing and company docs, the technical plan, and the GitHub labels the leaders use to
 hand work to each other. The agents themselves come from the plugin; nothing is copied unless the
-plugin can't be loaded as `--agent` (step 6).
+plugin's agents can't be started as main sessions (step 6).
 
 The templates are in `templates/` next to this file.
 
 ## 1. Look before writing
 
-- Confirm this is a git repository, and run `gh auth status` and `gh repo view --json nameWithOwner`.
+- Confirm this is a git repository, that the GitHub CLI is signed in, and the GitHub repo's owner and name.
   Without a GitHub remote, labels are skipped and the user is told.
-- List what already exists: `CLAUDE.md`, `docs/plan.md`, `docs/product/`, `docs/company/`,
-  `docs/marketing/`, `.claude/agents/`. **Never overwrite.** For an existing `CLAUDE.md`, add the
+- List what already exists: the project rules file, `docs/plan.md`, `docs/product/`, `docs/company/`,
+  `docs/marketing/`, `.claude/agents/`. **Never overwrite.** For an existing project rules file, add the
   factory sections under a `## Software factory` heading and keep everything already there. For other
   existing files, leave them and say so.
-- A project set up by an older version (factory sections in `CLAUDE.md`, but no "What the CEO allows"
+- A project set up by an older version (factory sections in the project rules, but no "What the CEO allows"
   section): ask only question 2, add that section, and change nothing else.
 - Read the README, the dependency manifests and any spec to pre-fill the answers below.
-- Check Matt Pocock's skills are installed: `claude plugin list` shows `mattpocock-skills@mattpocock`
-  enabled. If not, tell the user to run `claude plugin marketplace add mattpocock/skills` and
-  `claude plugin install mattpocock-skills@mattpocock --scope project`, and continue: the agents fall
-  back to their own instructions until it's there.
+- Check Matt Pocock's skills are installed: the `mattpocock-skills` plugin is enabled. If Matt Pocock's
+  skills plugin (mattpocock/skills) isn't installed, tell the CEO it's recommended and that the README
+  shows how, and continue: the agents fall back to their own instructions until it's there.
 
 ## 2. Ask (one AskUserQuestion round, at most 4 questions per round; offer recommended defaults)
 
@@ -40,7 +39,7 @@ The templates are in `templates/` next to this file.
    - "Agents may push their own branches and open PRs; the CTO may merge any PR when the evidence
      proves it works."
 3. **Money.** Recommended: "Free tiers only; paid APIs only from included credits, with a monthly cap
-   of $__." Alternative: a monthly budget per leader.
+   of __ dollars." Alternative: a monthly budget per leader.
 4. **The goal.** What success means for this product, so the leaders can rank work and push back.
    Options: "Revenue: first paying user by <date>", "Users: N weekly active users by <date>",
    "Portfolio / learning: shipped and public by <date>". Recommended: ask for a date and one number.
@@ -53,12 +52,12 @@ answer, the grant is "Nothing: ask me before every push and every merge."
 
 ## 3. Write the files
 
-Copy every file under `templates/` into the repo at the same relative path, except `claude-md.md`, which becomes `CLAUDE.md`. Then fill `CLAUDE.md`:
+Copy every file under `templates/` into the repo at the same relative path, except claude-md.md, which becomes the project rules file at the repository root, the one Claude Code loads at the start of every session. Then fill that file:
 
 | Placeholder | Fill with |
 |---|---|
 | `{{PROJECT_NAME}}`, `{{ONE_LINE}}` | answer 1 |
-| `{{CEO_NAME}}` | the user's first name from `git config user.name` |
+| `{{CEO_NAME}}` | the user's first name from the user's git name |
 | `{{GRANT}}` | answer 2, word for word |
 | `{{GRANT_DATE}}` | today's date |
 | `{{GOAL}}` | answer 4, as one sentence with the number and the date |
@@ -69,49 +68,51 @@ Copy every file under `templates/` into the repo at the same relative path, exce
 | `{{PROJECT_RULES}}` | project-specific hard rules the user mentioned (as `- ` bullets), else delete the line |
 | `{{LESSON_SECTION}}` | if lessons (answer 5): `6. **📚 Lesson**: the concept, what was built, what was measured (including what lost), pitfalls, an exercise. It also lands as docs/lessons/NN-topic.md.`; else delete the line |
 
-No placeholder may survive: `grep -n '{{' CLAUDE.md` must print nothing.
+No placeholder may survive: searching the project rules file for `{{` must find nothing.
 
 The templates include Matt Pocock's per-repo config (`docs/agents/issue-tracker.md`,
 `triage-labels.md`, `domain.md`) and `.out-of-scope/README.md`; if `/setup-matt-pocock-skills` already
 wrote `docs/agents/`, keep those files and only add a missing `triage-labels.md`. Don't create
 `GLOSSARY.md` or `docs/adr/`: the skills create them when the first term or decision is settled.
 
-Add `.claude/worktrees/`, `.claude/factory-run.*` and `.claude/factory-watch.*` to `.gitignore` (create it if missing; don't
+Add `.claude/worktrees/` and `.claude/factory-*` to `.gitignore` (create it if missing; don't
 duplicate lines).
 
 ## 4. Create the labels
 
-If there is a GitHub remote, run for each label (`--force` makes it idempotent):
+If there is a GitHub remote, create or update each label in the GitHub repo with the GitHub CLI
+(updating an existing one keeps this step idempotent):
 
-```bash
-gh label create feature          --color 1f6feb --description "A PRD-backed feature (CPO)" --force
-gh label create ready-for-build  --color 0e8a16 --description "Specified; the CTO can take it" --force
-gh label create in-progress      --color fbca04 --description "The CTO has it in a PR" --force
-gh label create needs-acceptance --color d93f0b --description "Merged; the CPO checks it as a user would" --force
-gh label create shipped          --color 5319e7 --description "Accepted by the CPO" --force
-gh label create bug              --color b60205 --description "Something is broken" --force
-gh label create marketing        --color c5def5 --description "The CMO's queue" --force
-gh label create ceo-decision     --color 000000 --description "Needs the CEO; carries a recommendation" --force
-gh label create ceo-directive    --color 5a5a5a --description "An instruction from the CEO for the autopilot" --force
-gh label create needs-triage     --color ededed --description "Someone needs to evaluate this" --force
-gh label create needs-info       --color f9d0c4 --description "Waiting on the reporter" --force
-gh label create wontfix          --color ffffff --description "Will not be actioned" --force
-```
+| Label | Colour | Description |
+|---|---|---|
+| feature | 1f6feb | A PRD-backed feature (CPO) |
+| ready-for-build | 0e8a16 | Specified; the CTO can take it |
+| in-progress | fbca04 | The CTO has it in a PR |
+| needs-acceptance | d93f0b | Merged; the CPO checks it as a user would |
+| shipped | 5319e7 | Accepted by the CPO |
+| bug | b60205 | Something is broken |
+| marketing | c5def5 | The CMO's queue |
+| ceo-decision | 000000 | Needs the CEO; carries a recommendation |
+| ceo-directive | 5a5a5a | An instruction from the CEO for the autopilot |
+| needs-triage | ededed | Someone needs to evaluate this |
+| needs-info | f9d0c4 | Waiting on the reporter |
+| wontfix | ffffff | Will not be actioned |
 
 ## 5. Don't commit
 
-Leave the changes uncommitted, and show `git status --short`. The CEO reviews them, or the CTO commits
+Leave the changes uncommitted, and show the short list of changed files. The CEO reviews them, or the CTO commits
 them as its first PR.
 
 ## 6. Check the leaders load
 
-Run `claude -p --agent software-factory:cto "Setup check only: in two lines, your role and the agents you lead."`.
-If it fails because the plugin's agents can't be used with `--agent`, copy `agents/*.md` from the
-plugin into `.claude/agents/` and tell the user to start leaders as `claude --agent cto` instead.
+Confirm the plugin's leader agents (`software-factory:cpo`, `software-factory:cto`,
+`software-factory:cmo`) are available to start as main sessions. If they aren't, copy `agents/*.md`
+from the plugin into `.claude/agents/` and tell the user to start the leaders by their short names
+(`cto`, `cpo`, `cmo`) instead.
 
 ## 7. Tell the user
 
 - What was written, what was skipped because it existed, and which defaults were assumed.
-- How to start: `factory-up` (all three leaders, reachable from the phone) or `claude --agent software-factory:cpo` to define the product, then the CTO to build and
+- How to start: the factory's start script from its README (all three leaders, reachable from the phone) or the CPO as a main session to define the product, then the CTO to build and
   the CMO to plan the launch. Suggest starting with the CPO: there's nothing to build until
   `docs/product/vision.md` and a first PRD exist.
