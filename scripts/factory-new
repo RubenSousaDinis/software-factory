@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# factory-new: set up a folder for the software factory in one go, then open Claude Code on /factory-init.
+#
+# Usage: factory-new [-p|--public] [--no-github] [dir]
+#   dir          folder to set up (default: current directory; created if missing)
+#   -p, --public create the GitHub repo as public (default: private)
+#   --no-github  don't create a GitHub repo (the factory needs one; add it later)
+#
+# Steps, each skipped when already done:
+#   1. git repo with a first commit
+#   2. GitHub repo, created with your gh login and pushed (private unless -p)
+#   3. the software-factory and Matt Pocock's skills plugins, installed for this project
+#   4. Claude Code, opened on /factory-init (its five questions write CLAUDE.md, the docs and labels)
+# Then start the leaders with factory-up.
+set -euo pipefail
+
+dir="$PWD"; vis=private; github=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p|--public) vis=public; shift ;;
+    --no-github) github=0; shift ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) echo "factory-new: unknown option $1"; exit 2 ;;
+    *) dir="$1"; shift ;;
+  esac
+done
+for c in git claude; do command -v "$c" >/dev/null || { echo "factory-new: $c not on PATH"; exit 1; }; done
+mkdir -p "$dir" && cd "$dir"
+name="$(basename "$PWD")"
+
+# 1. git
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git init -q -b main && echo "git: initialised"
+fi
+if ! git rev-parse -q --verify HEAD >/dev/null; then
+  [ -f README.md ] || printf '# %s\n' "$name" > README.md
+  git add -A && git commit -qm "Initial commit" && echo "git: first commit"
+fi
+
+# 2. GitHub
+if [ "$github" = 1 ] && [ -z "$(git remote)" ]; then
+  command -v gh >/dev/null || { echo "factory-new: gh not on PATH (install the GitHub CLI, or use --no-github)"; exit 1; }
+  gh auth status >/dev/null 2>&1 || { echo "factory-new: run gh auth login first"; exit 1; }
+  gh repo create "$name" "--$vis" --source . --push >/dev/null && echo "github: created $vis repo $(gh repo view --json nameWithOwner -q .nameWithOwner)"
+elif [ -n "$(git remote)" ]; then
+  echo "github: remote already set ($(git remote get-url "$(git remote | head -1)"))"
+fi
+
+# 3. plugins, for this project only
+installed() { claude plugin list 2>/dev/null | awk -v p="$1@" '$0 ~ p {f=1; next} f && /❯/ {f=0} f && /enabled/ {print "yes"; exit}'; }
+if [ "$(installed software-factory)" != yes ]; then
+  claude plugin marketplace list 2>/dev/null | grep -q 'software-factory' ||
+    claude plugin marketplace add RubenSousaDinis/software-factory >/dev/null
+  claude plugin install software-factory@software-factory --scope project >/dev/null && echo "plugin: software-factory installed"
+fi
+if [ "$(installed mattpocock-skills)" != yes ]; then
+  claude plugin marketplace list 2>/dev/null | grep -q 'mattpocock' ||
+    claude plugin marketplace add mattpocock/skills >/dev/null
+  claude plugin install mattpocock-skills@mattpocock --scope project >/dev/null && echo "plugin: mattpocock-skills installed"
+fi
+
+# 4. /factory-init
+echo "Opening Claude Code on /factory-init. When it's done: /exit, then factory-up."
+exec claude "/factory-init"

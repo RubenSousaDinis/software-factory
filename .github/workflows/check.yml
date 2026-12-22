@@ -48,6 +48,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Shellcheck
-        run: shellcheck -S warning scripts/factory-up scripts/factory-run scripts/factory-watch scripts/release .github/ci/smoke-linux.sh
+        run: shellcheck -S warning scripts/factory-new scripts/factory-up scripts/factory-run scripts/factory-watch scripts/release .github/ci/smoke-linux.sh
       - name: factory-up in tmux, with a stub claude
         run: sudo apt-get install -y -qq tmux >/dev/null && .github/ci/smoke-linux.sh

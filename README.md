@@ -69,9 +69,10 @@ Matt's skills the agents still work from their own instructions, and `factory-up
 ## Start a project
 
 ```bash
-cd my-project            # a git repo with a GitHub remote
-claude                   # then type: /factory-init
+factory-new my-project   # git repo, private GitHub repo, both plugins, then /factory-init
 ```
+
+Or by hand, in a git repo with a GitHub remote: run `claude`, then type `/factory-init`.
 
 `/factory-init` asks five questions (the one-liner, your grant: which pushes and merges the agents may do on their
 own, money, the goal, lessons), writes
@@ -260,7 +261,7 @@ each on macOS, a tmux window each on Linux (session `factory-<project>`; `-t tmu
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
-ln -s ~/path/to/software-factory/scripts/factory-{up,run,watch,usage} ~/.local/bin/   # once
+ln -s ~/path/to/software-factory/scripts/factory-{new,up,run,watch,usage} ~/.local/bin/   # once
 factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
 factory-up -M fable cto    # one session on another model (agents default to Opus)

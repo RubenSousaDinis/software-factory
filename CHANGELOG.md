@@ -6,6 +6,9 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- `factory-new [dir]`: one command for a new project. It creates the git repo and a private GitHub repo
+  (`-p` for public), installs both plugins for the project, and opens Claude Code on `/factory-init`.
+
 ## 0.12.0 (2026-12-22)
 
 - The agents' and skills' instructions describe git and GitHub actions in words instead of quoting
