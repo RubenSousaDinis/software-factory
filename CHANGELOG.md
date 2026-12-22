@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.15.0 (2026-12-22)
+
 - In iTerm, `factory-up` splits the tab you ran it from into panes: the first leader takes your pane,
   the second opens to the right, the rest stack below it. `-t iterm-tabs` gives a tab each instead.
 
