@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.15.1 (2026-12-22)
+
 - Fix: 0.15.0's `factory-up` stopped with "ITERM_SESSION_ID: unbound variable" outside iTerm
   (Terminal, editors, Linux). `scripts/release` now refuses to release unless CI passed on that commit.
 
