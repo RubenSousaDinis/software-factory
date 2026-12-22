@@ -6,6 +6,11 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Fix (#1): build runs no longer lose an engineer's work when the run ends first. The CTO starts
+  engineers in the foreground during build runs (still in parallel), so the run can't end while one
+  works; engineers commit `wip:` every 10 minutes; `factory-run` hands branches an interrupted run left
+  to the next cycle.
+
 ## 0.11.0 (2026-12-15)
 
 - **Your grant decides what agents do on their own.** `/factory-init` asks which pushes and merges the

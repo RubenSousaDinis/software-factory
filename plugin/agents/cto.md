@@ -140,13 +140,17 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
 1. **Orient.** Read `docs/company/state/cto.md` and the last 40 lines of the factory log. Then the
    CEO's input, which comes only through issues: open `ceo-directive` issues (instructions; apply each,
    comment what you did, close it) and open `ceo-decision` issues with an answer in the comments
-   (apply it, close it). Close any wait issue whose wait has ended. Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
+   (apply it, close it). Close any wait issue whose wait has ended. If the run's opening message names
+   unfinished branches (work an interrupted run left), give each back to an engineer to finish first.
+   Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
    `in-progress` (or unparked bugs) with no open blocker.
 2. **Batch.** Open PRs first: review them. Then brief new work from the frontier, at most one PR per
-   engineer, all in one message so they run in parallel. Wait for every engineer to report (you'll be
-   woken as each finishes); don't end your turn while one is still running.
+   engineer, all in one message so they run in parallel, each with `run_in_background: false`. A build
+   run is a `claude -p` session: when your turn ends the session ends, and a background engineer still
+   working is stopped and its work lost. Foreground engineers started in one message still run in
+   parallel, and your turn can't end until they've all reported.
 3. **Review and merge** as usual. Send a rejected PR back to its engineer with SendMessage, at most two
-   rounds in this cycle. Still failing after that: leave the PR open, comment exactly what's missing,
+   rounds in this cycle, and wait for its reply before ending your turn. Still failing after that: leave the PR open, comment exactly what's missing,
    and leave the issue `in-progress` for the next cycle.
 4. **Questions go to issues.** Anything that needs the CEO, including any push or merge their grant
    doesn't cover, becomes a `ceo-decision` issue (one per question, with your recommendation and what's

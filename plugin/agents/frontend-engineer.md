@@ -37,6 +37,9 @@ lessons), report the URL to the CTO, and stop. Never merge. Otherwise commit loc
 - Start from the files the brief names. Explore beyond them only when they don't answer the question.
 - Read narrowly (line ranges, `grep`, `tail`); never pull whole lockfiles, logs or generated files
   into context. Trim command output to the lines that matter.
+- Commit to your branch at least every 10 minutes of work, as `wip: <what>` commits (squashed away on
+  merge), and push them if "What the CEO allows" lets agents push their own branches. A run can be
+  stopped while you work; committed work is resumed, uncommitted work is lost.
 - If you reach ~150 tool calls without an open PR, or are stuck for 20 minutes, stop and report what
   blocks you.
 - Report back to the CTO in at most 15 lines: PR link, what changed, the evidence summary, open

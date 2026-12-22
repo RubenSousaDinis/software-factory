@@ -50,6 +50,20 @@ lock=".claude/factory-run.lock"
 
 say() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$*" | tee -a "$log"; }
 
+# Branches an interrupted run left: the tip is an engineer's `wip:` commit and no open PR uses it.
+unfinished() {
+  git fetch -q origin 2>/dev/null
+  local open b ref
+  open="$(gh pr list --state open --json headRefName -q '.[].headRefName' 2>/dev/null)"
+  git for-each-ref --format='%(refname:short)' refs/heads refs/remotes/origin | sed 's#^origin/##' | sort -u |
+  while read -r b; do
+    case "$b" in main|HEAD|origin) continue ;; esac
+    grep -qxF -- "$b" <<<"$open" && continue
+    ref="$b"; git rev-parse -q --verify "refs/heads/$b" >/dev/null || ref="origin/$b"
+    git log -1 --format=%s "$ref" 2>/dev/null | grep -q '^wip:' && printf '%s ' "$b"
+  done
+}
+
 # Work the CTO can do now: open PRs to review, plus open issues that are buildable and unblocked.
 # Buildable = labelled ready-for-build or in-progress, or a bug nobody has parked; never ceo-decision.
 frontier() {
@@ -69,7 +83,8 @@ frontier() {
 
 if [ "$dry" = 1 ]; then
   read -r p i <<<"$(frontier)"
-  echo "$repo: $p open PR(s), $i unblocked buildable issue(s)"; exit 0
+  left="$(unfinished)"
+  echo "$repo: $p open PR(s), $i unblocked buildable issue(s)${left:+, unfinished branches: ${left% }}"; exit 0
 fi
 
 if [ -f "$lock" ] && ps -p "$(cat "$lock")" -o command= 2>/dev/null | grep -q factory-run; then
@@ -84,15 +99,18 @@ say "start: $repo, max $max cycles$w"
 while [ "$cycle" -lt "$max" ]; do
   git pull --ff-only -q 2>/dev/null
   read -r p i <<<"$(frontier)"
-  if [ "$p" = 0 ] && [ "$i" = 0 ]; then
+  left="$(unfinished)"; left="${left% }"
+  if [ "$p" = 0 ] && [ "$i" = 0 ] && [ -z "$left" ]; then
     if [ "$watch" != 0 ]; then say "no unblocked work; checking again in ${watch}m"; sleep $((watch * 60)); continue; fi
     say "no unblocked work: stopping"; break
   fi
   cycle=$((cycle + 1))
-  say "cycle $cycle: $p open PR(s), $i unblocked issue(s)"
+  say "cycle $cycle: $p open PR(s), $i unblocked issue(s)${left:+, unfinished branches: $left}"
+  prompt="$PROMPT"
+  [ -n "$left" ] && prompt+=" Unfinished branches from an interrupted run (wip commits, no PR): $left. Give each back to an engineer to finish first."
   args=(-p --agent software-factory:cto --effort high --permission-mode auto --output-format json)
   [ -n "$model" ] && args+=(--model "$model")
-  out="$(claude "${args[@]}" "$PROMPT" < /dev/null 2>&1)"; rc=$?
+  out="$(claude "${args[@]}" "$prompt" < /dev/null 2>&1)"; rc=$?
   result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"
   turns="$(printf '%s' "$out" | jq -r '.num_turns // "?"' 2>/dev/null)"
   line="$(printf '%s\n' "$result" | grep -E '^CYCLE:' | tail -1)"
