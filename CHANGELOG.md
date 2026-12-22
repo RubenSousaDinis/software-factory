@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.13.1 (2026-12-22)
+
 - Fix: on macOS, a one-key prompt in a new Terminal window (oh-my-zsh's update question) ate the first
   letter of the command `factory-up` typed, so the leader started in the wrong folder and its agent
   wasn't found. The command now starts with a space for such a prompt to swallow.
