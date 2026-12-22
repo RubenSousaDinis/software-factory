@@ -6,6 +6,9 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Fix: 0.15.0's `factory-up` stopped with "ITERM_SESSION_ID: unbound variable" outside iTerm
+  (Terminal, editors, Linux). `scripts/release` now refuses to release unless CI passed on that commit.
+
 ## 0.15.0 (2026-12-22)
 
 - In iTerm, `factory-up` splits the tab you ran it from into panes: the first leader takes your pane,

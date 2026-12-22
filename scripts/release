@@ -22,6 +22,9 @@ tag="$name--v$ver"
 [ -z "$(git status --porcelain)" ] || { echo "release: commit or stash your changes first"; exit 1; }
 git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "release: main isn't in sync with origin/main"; exit 1; }
+# CI must have passed on this exact commit, every job.
+ci="$(gh run list --commit "$(git rev-parse HEAD)" --json status,conclusion -q '[.[] | "\(.status)/\(.conclusion)"] | unique | join(",")' 2>/dev/null)"
+[ "$ci" = "completed/success" ] || { echo "release: CI on this commit is '${ci:-not found}', not a pass. Wait for it or fix it."; exit 1; }
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "release: $tag already exists"; exit 1; }
 last="$(git tag -l "$name--v*" | sed "s/^$name--v//" | sort -V | tail -1)"
 base="${last:-0.0.0}"

@@ -52,7 +52,7 @@ case "$how" in
   *) echo "factory-up: -t takes iterm, iterm-tabs, terminal, windows or tmux"; exit 2 ;;
 esac
 # Splitting needs this pane's iTerm id; without it (not run from iTerm), fall back to tabs.
-pane="${ITERM_SESSION_ID#*:}"
+pane="${ITERM_SESSION_ID:-}"; pane="${pane#*:}"
 [ "$how" = iterm ] && [ -z "${ITERM_SESSION_ID:-}" ] && how=iterm-tabs
 
 # Split the iTerm pane with this unique id, type a command into the new pane, print the new pane's id.
