@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.12.0 (2026-12-22)
+
 - The agents' and skills' instructions describe git and GitHub actions in words instead of quoting
   commands, so the plugin directory accepts them; the agents do the same work. The CTO gets the build-run
   commands from `factory-up`'s opening message (or from the README if you start it by hand).

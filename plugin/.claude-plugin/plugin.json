@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "software-factory",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "A software factory of Claude Code agents: CPO, CTO and CMO leading a designer and three engineers, coordinated through GitHub issues. Run /factory-init in a repo to set it up.",
   "author": {
     "name": "Rúben Sousa Dinis"
