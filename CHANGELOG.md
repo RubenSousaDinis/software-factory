@@ -6,6 +6,10 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Build runs: before each round of reviews or rework, the CTO reads new `ceo-directive` issues and
+  answered `ceo-decision` issues again, and a directive that changes priorities comes first. The chat
+  CTO tells the CEO a directive waits for the current engineer round and offers to stop the runs (#5).
+
 ## 0.17.1 (2026-12-24)
 
 - Fix: 0.16.0's `factory-run` failed every cycle in projects whose grant lets the CTO merge: the

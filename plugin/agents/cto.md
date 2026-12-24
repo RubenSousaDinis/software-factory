@@ -155,7 +155,10 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    don't retry it or work around it: try each remaining reviewed PR once, the one that unblocks the
    most first, then open one `ceo-decision` issue listing only the refused PRs and the reason each was
    given, and label those PRs `ceo-decision`.
-   Before each round of reviews or rework, list the frontier again. If an engineer is free and an
+   Before each round of reviews or rework, read the open `ceo-directive` issues and their new
+   comments again, and any `ceo-decision` issue that now has an answer, and act on them as in step 1:
+   a directive that changes priorities comes before the rest of the batch. Then list the frontier
+   again. If an engineer is free and an
    issue for them has become unblocked, brief it in the same message as the rework, in the
    foreground, so both run in parallel. Do this at most once per engineer per cycle, and not once
    every PR of the batch is merged or left open: then close the cycle. The cap keeps cycles short,
@@ -193,11 +196,11 @@ however long the project runs, so it never needs a `/clear`.
 - **While runs are going, don't brief, review or merge here**: the run does, and two of you would
   collide. In this chat you plan, answer, and decide.
 - **The CEO talks to you here; runs hear them through issues.** An instruction ("do X first", "stop
-  Y") becomes a `ceo-directive` issue in their words, plus what a run needs to act on it; say the next
-  batch picks it up. An answer to one of your questions goes as a comment on that `ceo-decision`
+  Y") becomes a `ceo-directive` issue in their words, plus what a run needs to act on it. Tell the CEO
+  the run reads it when the engineers working now report back, which can take an hour or two, and
+  offer to stop the runs if it can't wait that long. An answer to one of your questions goes as a comment on that `ceo-decision`
   issue ("CEO answer: ..."), and remove the `ceo-decision` label from any PR that issue is about, so
-  the runs see it as work again; the run applies the answer and closes the issue. If something can't wait for the batch
-  to end, say so; stop the runs only if the CEO agrees, by ending the process the runs' lock file names.
+  the runs see it as work again; the run applies the answer and closes the issue. Stop the runs only if the CEO agrees, by ending the process the runs' lock file names.
 - **Ask freely.** A question blocks only the step it's about: the runs carry on with the rest.
 
 ## Talking to the CEO
