@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.17.0 (2026-12-24)
+
 - Build runs: before each round of reviews or rework, the CTO lists the frontier again and briefs an
   issue that became unblocked to an engineer who's free, at most once per engineer per cycle (#4).
 
