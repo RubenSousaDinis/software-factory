@@ -36,6 +36,7 @@ sleep 1
 pgrep -fa -- 'bin/claude --agent software-factory:cto ' | grep -qF 'allowedTools Bash(gh pr merge:*)' || { echo "FAIL: the grant didn't allow the merge command"; pgrep -fa claude; exit 1; }
 pgrep -fa -- 'bin/claude --agent software-factory:cpo ' | grep -q 'allowedTools' && { echo "FAIL: CPO got the merge command"; exit 1; }
 
+grep -qF -- '"${args[@]}" -- "$prompt"' "$root/scripts/factory-run" || { echo "FAIL: factory-run's prompt must follow --, or --allowedTools reads it as a tool"; exit 1; }
 "$root/scripts/factory-run" -h | grep -q 'Usage: factory-run'
 out="$("$up" -t terminal cto 2>&1 || true)"; grep -q 'needs macOS' <<<"$out" || { echo "FAIL: terminal on Linux"; exit 1; }
 echo "smoke-linux: ok"

@@ -120,7 +120,8 @@ while [ "$cycle" -lt "$max" ]; do
   args=(-p --agent software-factory:cto --effort high --permission-mode auto --output-format json)
   [ -n "$model" ] && args+=(--model "$model")
   [ "$merge_ok" = 1 ] && args+=(--allowedTools 'Bash(gh pr merge:*)')
-  out="$(claude "${args[@]}" "$prompt" < /dev/null 2>&1)"; rc=$?
+  # `--` ends the options: --allowedTools takes several values and would read the prompt as one.
+  out="$(claude "${args[@]}" -- "$prompt" < /dev/null 2>&1)"; rc=$?
   result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"
   turns="$(printf '%s' "$out" | jq -r '.num_turns // "?"' 2>/dev/null)"
   line="$(printf '%s\n' "$result" | grep -E '^CYCLE:' | tail -1)"

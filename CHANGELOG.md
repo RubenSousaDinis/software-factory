@@ -6,6 +6,9 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Fix: 0.16.0's `factory-run` failed every cycle in projects whose grant lets the CTO merge: the
+  merge rule's option read the run's prompt as a second tool. The prompt now follows `--`.
+
 ## 0.17.0 (2026-12-24)
 
 - Build runs: before each round of reviews or rework, the CTO lists the frontier again and briefs an
