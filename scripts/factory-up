@@ -2,10 +2,12 @@
 # factory-up: start the factory's leaders, each in its own window with Remote Control on, so you can
 # talk to them from the Claude app on your phone (Code tab) or claude.ai/code.
 #
-# Usage: factory-up [-C dir] [-t iterm|iterm-tabs|terminal|windows|tmux] [-m mode] [-M model] [-r] [-n] [role ...]
+# Usage: factory-up [-C dir] [-t iterm|iterm-project|iterm-tabs|terminal|windows|tmux] [-m mode] [-M model] [-r] [-n] [role ...]
 #   -C dir    project to run in (default: current directory)
 #   -t how    where the leaders open (default: picked from the terminal you ran this from):
 #             iterm: split this iTerm tab into panes, the first leader in this pane (iTerm default);
+#             iterm-project: one iTerm tab for this project, a pane per leader; a restart reuses
+#             the same tab and panes (best when starting projects from another app or a script);
 #             iterm-tabs: a tab each in iTerm's current window; terminal: a tab each in Terminal's
 #             front window (Terminal default); windows: a new Terminal window each (from other apps);
 #             tmux: a window each in the tmux session factory-<project> (Linux and inside tmux)
@@ -47,13 +49,58 @@ if [ -z "$how" ]; then
   fi
 fi
 case "$how" in
-  iterm|iterm-tabs|terminal|windows) [ "$(uname)" = Darwin ] || { echo "factory-up: -t $how needs macOS; use -t tmux"; exit 2; } ;;
+  iterm|iterm-project|iterm-tabs|terminal|windows) [ "$(uname)" = Darwin ] || { echo "factory-up: -t $how needs macOS; use -t tmux"; exit 2; } ;;
   tmux) command -v tmux >/dev/null || { echo "factory-up: tmux not found. Install it (apt install tmux, dnf install tmux, brew install tmux)."; exit 1; } ;;
-  *) echo "factory-up: -t takes iterm, iterm-tabs, terminal, windows or tmux"; exit 2 ;;
+  *) echo "factory-up: -t takes iterm, iterm-project, iterm-tabs, terminal, windows or tmux"; exit 2 ;;
 esac
 # Splitting needs this pane's iTerm id; without it (not run from iTerm), fall back to tabs.
 pane="${ITERM_SESSION_ID:-}"; pane="${pane#*:}"
 [ "$how" = iterm ] && [ -z "${ITERM_SESSION_ID:-}" ] && how=iterm-tabs
+
+# One iTerm tab per project. Panes are tagged with the session name (user.factory) and the project
+# (user.factory_project), so a restart types into the leader's own pane, a new leader splits the
+# project's tab, and a project seen for the first time gets a new tab in iTerm's current window.
+iterm_project() { # project name command
+  osascript - "$1" "$2" "$3" <<'APPLESCRIPT'
+on run argv
+  set {proj, nm, cmd} to argv
+  tell application "iTerm2"
+    set own to missing value
+    set ptab to missing value
+    repeat with w in windows
+      repeat with t in tabs of w
+        repeat with x in sessions of t
+          tell x to set v to (variable named "user.factory")
+          tell x to set p to (variable named "user.factory_project")
+          if v is nm then set own to x
+          if p is proj and ptab is missing value then set ptab to t
+        end repeat
+      end repeat
+    end repeat
+    if own is missing value then
+      if ptab is not missing value then
+        set last_s to last item of (sessions of ptab)
+        if (count of sessions of ptab) is 1 then
+          tell last_s to set own to (split vertically with default profile)
+        else
+          tell last_s to set own to (split horizontally with default profile)
+        end if
+      else
+        if (count of windows) is 0 then
+          set own to current session of (create window with default profile)
+        else
+          tell current window to set own to current session of (create tab with default profile)
+        end if
+      end if
+      tell own to set variable named "user.factory" to nm
+      tell own to set variable named "user.factory_project" to proj
+    end if
+    tell own to write text cmd
+    return unique id of own
+  end tell
+end run
+APPLESCRIPT
+}
 
 # Split the iTerm pane with this unique id, type a command into the new pane, print the new pane's id.
 iterm_split() { # id vertically|horizontally applescript-escaped-command
@@ -168,6 +215,8 @@ for r in "${roles[@]}"; do
         elif [ -z "$last_pane" ]; then last_pane="$(iterm_split "$pane" vertically " $cmd")"
         else last_pane="$(iterm_split "$last_pane" horizontally " $cmd")"
         fi ;;
+      iterm-project)
+        iterm_project "$project" "$name" " $cmd" >/dev/null ;;
       iterm-tabs)
         osascript -e "tell application \"iTerm2\" to tell current window to tell current session of (create tab with default profile) to write text \"$as\"" >/dev/null ;;
       terminal)
