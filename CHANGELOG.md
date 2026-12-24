@@ -6,6 +6,9 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Build runs: before each round of reviews or rework, the CTO lists the frontier again and briefs an
+  issue that became unblocked to an engineer who's free, at most once per engineer per cycle (#4).
+
 ## 0.16.0 (2026-12-24)
 
 - Build-run merges: when "What the CEO allows" lets the CTO merge, `factory-run` and `factory-up` let the

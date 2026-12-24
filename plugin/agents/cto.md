@@ -155,6 +155,11 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    don't retry it or work around it: try each remaining reviewed PR once, the one that unblocks the
    most first, then open one `ceo-decision` issue listing only the refused PRs and the reason each was
    given, and label those PRs `ceo-decision`.
+   Before each round of reviews or rework, list the frontier again. If an engineer is free and an
+   issue for them has become unblocked, brief it in the same message as the rework, in the
+   foreground, so both run in parallel. Do this at most once per engineer per cycle, and not once
+   every PR of the batch is merged or left open: then close the cycle. The cap keeps cycles short,
+   which is what keeps your context small.
 4. **Questions go to issues.** Anything that needs the CEO, including any push or merge their grant
    doesn't cover, becomes a `ceo-decision` issue (one per question, with your recommendation and what's
    blocked; search first so you don't open a duplicate). Leave that step undone until it's answered
