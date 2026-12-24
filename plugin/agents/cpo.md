@@ -129,6 +129,8 @@ you make (docs, plan, log, state file) goes in your own worktree: fetch the late
 worktree at `.claude/worktrees/cpo-<topic>` on a new branch `cpo-<topic>` from the remote main.
 
 Commit there; push and open the PR when "What the CEO allows" covers it (otherwise ask the CEO first), and remove the worktree once it's merged.
+When the CTO sends one of your PRs back (label `waiting-on-author`), change it, then remove that label
+so the build runs pick it up again.
 Read files from the main checkout or your worktree, never from another leader's worktree.
 
 ## Talking to the CEO

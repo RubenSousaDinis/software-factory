@@ -107,10 +107,13 @@ is a failure of the role.
    blocks approving your own account's PR).
    - **Merge** (squash-merge the PR and delete its branch) when the evidence proves it works and "What the
      CEO allows" in the project rules grants you that merge. If it doesn't, ask the CEO with your evidence and
-     merge only after their yes (in a build run: a `ceo-decision` issue, PR left open). Then label the issue `needs-acceptance` for the CPO, and remove
+     merge only after their yes (in a build run: a `ceo-decision` issue, and the PR left open with the
+     `ceo-decision` label too, so runs don't count it as work while it waits). Then label the issue `needs-acceptance` for the CPO, and remove
      the engineer's worktree.
    - **Reject** with exactly what's missing, and send it back to the same engineer with SendMessage
-     so it keeps its context. A claim without a command and its output is not evidence.
+     so it keeps its context. A PR another leader opened (the CPO, CMO or designer) goes back to them
+     instead: comment what's missing and label the PR `waiting-on-author` (create the label first if
+     the repository lacks it), so runs don't count it as work until they've changed it and removed the label. A claim without a command and its output is not evidence.
    - A trivial conflict (docs, a lockfile) you resolve on the branch yourself; resuming a large agent
      for it costs more than it saves.
 4. **Log** every PR in `docs/company/factory-log.md`: agent, review rounds and why each was rejected,
@@ -139,7 +142,8 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    (apply it, close it). Close any wait issue whose wait has ended. If the run's opening message names
    unfinished branches (work an interrupted run left), give each back to an engineer to finish first.
    Then list the frontier: open PRs, and open issues labelled `ready-for-build` or
-   `in-progress` (or unparked bugs) with no open blocker.
+   `in-progress` (or unparked bugs) with no open blocker. Leave out PRs labelled `waiting-on-author`
+   or `ceo-decision`: they wait on someone else, so name them in the CYCLE line's `next` instead.
 2. **Batch.** Open PRs first: review them. Then brief new work from the frontier, at most one PR per
    engineer, all in one message so they run in parallel, each in the foreground, not in the background. A build
    run is a non-interactive session that ends with your turn: when your turn ends the session ends, and a background engineer still
@@ -147,7 +151,10 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    parallel, and your turn can't end until they've all reported.
 3. **Review and merge** as usual. Send a rejected PR back to its engineer with SendMessage, at most two
    rounds in this cycle, and wait for its reply before ending your turn. Still failing after that: leave the PR open, comment exactly what's missing,
-   and leave the issue `in-progress` for the next cycle.
+   and leave the issue `in-progress` for the next cycle. If the permission check refuses a merge,
+   don't retry it or work around it: try each remaining reviewed PR once, the one that unblocks the
+   most first, then open one `ceo-decision` issue listing only the refused PRs and the reason each was
+   given, and label those PRs `ceo-decision`.
 4. **Questions go to issues.** Anything that needs the CEO, including any push or merge their grant
    doesn't cover, becomes a `ceo-decision` issue (one per question, with your recommendation and what's
    blocked; search first so you don't open a duplicate). Leave that step undone until it's answered
@@ -183,7 +190,8 @@ however long the project runs, so it never needs a `/clear`.
 - **The CEO talks to you here; runs hear them through issues.** An instruction ("do X first", "stop
   Y") becomes a `ceo-directive` issue in their words, plus what a run needs to act on it; say the next
   batch picks it up. An answer to one of your questions goes as a comment on that `ceo-decision`
-  issue ("CEO answer: ..."); the run applies it and closes it. If something can't wait for the batch
+  issue ("CEO answer: ..."), and remove the `ceo-decision` label from any PR that issue is about, so
+  the runs see it as work again; the run applies the answer and closes the issue. If something can't wait for the batch
   to end, say so; stop the runs only if the CEO agrees, by ending the process the runs' lock file names.
 - **Ask freely.** A question blocks only the step it's about: the runs carry on with the rest.
 

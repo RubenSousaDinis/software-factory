@@ -64,11 +64,14 @@ unfinished() {
   done
 }
 
-# Work the CTO can do now: open PRs to review, plus open issues that are buildable and unblocked.
+# Work the CTO can do now: open PRs it can act on, plus open issues that are buildable and unblocked.
 # Buildable = labelled ready-for-build or in-progress, or a bug nobody has parked; never ceo-decision.
 frontier() {
   local prs issues
-  prs="$(gh pr list --state open --json number --jq 'length' 2>/dev/null || echo 0)"
+  # A PR counts only if the CTO can act on it: not waiting on another leader (waiting-on-author) or on
+  # the CEO (ceo-decision). The CTO sets those labels; whoever unblocks the PR removes them.
+  prs="$(gh pr list --state open --json labels --jq '[.[] | select([.labels[].name]
+    | (index("waiting-on-author") or index("ceo-decision")) | not)] | length' 2>/dev/null || echo 0)"
   issues="$(gh api --paginate "repos/$repo/issues?state=open&per_page=100" 2>/dev/null | jq -s '
     [ .[][] | select(.pull_request | not)
       | {n: .number, l: [.labels[].name], b: (.issue_dependencies_summary.blocked_by // 0)}
@@ -92,10 +95,16 @@ if [ -f "$lock" ] && ps -p "$(cat "$lock")" -o command= 2>/dev/null | grep -q fa
 fi
 echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
 
+# A grant that lets the CTO merge also lets the merge command through the permission check: a build run
+# has no CEO message asking for the merge, so the check can't see the grant otherwise. The grant's text
+# comes from /factory-init's fixed options (older projects: "the CTO merges every PR").
+merge_ok=0
+grep -qiE 'CTO (may merge|merges (every|any))' CLAUDE.md 2>/dev/null && merge_ok=1
+
 PROMPT='Build run. No CEO is in this chat and nobody will answer: follow "Build runs" in your instructions. Start from docs/company/state/cto.md.'
 idle=0; cycle=0
 w=""; [ "$watch" != 0 ] && w=", watch every ${watch}m"
-say "start: $repo, max $max cycles$w"
+say "start: $repo, max $max cycles$w$([ "$merge_ok" = 1 ] && echo ", merges allowed by the CEO's grant")"
 while [ "$cycle" -lt "$max" ]; do
   git pull --ff-only -q 2>/dev/null
   read -r p i <<<"$(frontier)"
@@ -110,6 +119,7 @@ while [ "$cycle" -lt "$max" ]; do
   [ -n "$left" ] && prompt+=" Unfinished branches from an interrupted run (wip commits, no PR): $left. Give each back to an engineer to finish first."
   args=(-p --agent software-factory:cto --effort high --permission-mode auto --output-format json)
   [ -n "$model" ] && args+=(--model "$model")
+  [ "$merge_ok" = 1 ] && args+=(--allowedTools 'Bash(gh pr merge:*)')
   out="$(claude "${args[@]}" "$prompt" < /dev/null 2>&1)"; rc=$?
   result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"
   turns="$(printf '%s' "$out" | jq -r '.num_turns // "?"' 2>/dev/null)"
@@ -122,6 +132,12 @@ while [ "$cycle" -lt "$max" ]; do
     say "cycle failed: stopping. Last output:"; printf '%s\n' "$out" | tail -5 | tee -a "$log"; break
   fi
   merged="$(printf '%s' "$line" | sed -n 's/.*merged=\([0-9]*\).*/\1/p')"
+  rejected="$(printf '%s' "$line" | sed -n 's/.*rejected=\([0-9]*\).*/\1/p')"
+  # An empty cycle (nothing merged or rejected, next=idle) had no real work: with -w, wait and look again
+  # instead of counting it towards the stop.
+  if [ "$watch" != 0 ] && [ "${merged:-0}" = 0 ] && [ "${rejected:-0}" = 0 ] && grep -q 'next=idle' <<<"$line"; then
+    say "empty cycle; checking again in ${watch}m"; sleep $((watch * 60)); continue
+  fi
   if [ "${merged:-0}" = 0 ]; then idle=$((idle + 1)); else idle=0; fi
   if [ "$idle" -ge 2 ]; then say "two cycles without a merge: stopping so you can look (see ceo-decision issues)"; break; fi
 done

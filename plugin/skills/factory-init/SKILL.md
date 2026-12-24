@@ -88,6 +88,7 @@ If there is a GitHub remote, create or update each label in the GitHub repo with
 | feature | 1f6feb | A PRD-backed feature (CPO) |
 | ready-for-build | 0e8a16 | Specified; the CTO can take it |
 | in-progress | fbca04 | The CTO has it in a PR |
+| waiting-on-author | c2e0c6 | PR sent back to the leader who opened it |
 | needs-acceptance | d93f0b | Merged; the CPO checks it as a user would |
 | shipped | 5319e7 | Accepted by the CPO |
 | bug | b60205 | Something is broken |

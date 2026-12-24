@@ -6,6 +6,15 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- Build-run merges: when "What the CEO allows" lets the CTO merge, `factory-run` and `factory-up` let the
+  merge command through the permission check, which could otherwise refuse merges the grant covers
+  (#2). If a merge is still refused, the CTO tries the other reviewed PRs once each and opens one
+  `ceo-decision` issue listing only the refused ones.
+- `factory-run` counts a PR as work only when the CTO can act on it. A PR sent back to another leader
+  gets the new `waiting-on-author` label, a PR waiting on the CEO gets `ceo-decision`, and whoever
+  unblocks it removes the label. With `-w`, a cycle with nothing to do leads to a wait instead of
+  counting towards the stop (#3).
+
 ## 0.15.1 (2026-12-22)
 
 - Fix: 0.15.0's `factory-up` stopped with "ITERM_SESSION_ID: unbound variable" outside iTerm

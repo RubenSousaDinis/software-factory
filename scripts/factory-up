@@ -138,6 +138,9 @@ for r in "${roles[@]}"; do
   cmd="cd $(printf %q "$dir") && ${awake}claude --agent software-factory:$r --effort $eff"
   [ -n "$mode" ] && cmd+=" --permission-mode $(printf %q "$mode")"
   [ -n "$model" ] && cmd+=" --model $(printf %q "$model")"
+  # The CEO's grant lets the CTO merge: let the merge command through the permission check (see factory-run).
+  [ "$r" = cto ] && grep -qiE 'CTO (may merge|merges (every|any))' "$dir/CLAUDE.md" 2>/dev/null &&
+    cmd+=" --allowedTools $(printf %q 'Bash(gh pr merge:*)')"
   cmd+=" --remote-control $(printf %q "$name")"
   # A first message, so the leader runs its session-start steps (the CTO starts its build runs) without
   # waiting for the CEO to say something.
