@@ -10,10 +10,10 @@
         "source": "git-subdir",
         "url": "https://github.com/RubenSousaDinis/software-factory.git",
         "path": "plugin",
-        "ref": "software-factory--v0.15.1"
+        "ref": "software-factory--v0.16.0"
       },
       "description": "CPO, CTO and CMO agents leading a designer and three engineers, coordinated through GitHub issues.",
-      "version": "0.15.1"
+      "version": "0.16.0"
     }
   ],
   "description": "An AI software company in Claude Code: CPO, CTO and CMO agents leading a designer and three engineers, coordinated through GitHub issues."

@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.16.0 (2026-12-24)
+
 - Build-run merges: when "What the CEO allows" lets the CTO merge, `factory-run` and `factory-up` let the
   merge command through the permission check, which could otherwise refuse merges the grant covers
   (#2). If a merge is still refused, the CTO tries the other reviewed PRs once each and opens one
