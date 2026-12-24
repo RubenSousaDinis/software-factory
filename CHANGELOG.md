@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.19.0 (2026-12-24)
+
 - `factory-up -t iterm-project`: one iTerm tab per project with a pane per leader. Panes are tagged, so
   a restart types into the leader's own pane and a new leader splits the project's tab, instead of
   opening more windows.
