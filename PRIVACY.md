@@ -9,13 +9,14 @@ nothing from your sessions.
 - Your project's repository and its GitHub issues and PRs, through your GitHub CLI (`gh`) login.
 - What you tell the agents in chat.
 - Public web pages, when an agent researches a question.
-- Claude Code's local transcripts, only when you run `scripts/factory-usage` (it counts tokens and
-  prints them; nothing leaves your machine).
+- Claude Code's local transcripts, only when `scripts/factory-usage` or `scripts/factory-status` runs
+  (they count tokens and list what agents are working on; nothing leaves your machine).
 
 ## What it stores, and where
 
 Everything is written to your own repository: product, marketing and company docs, and the agents'
-state files. That can include personal data you give the CMO about people to contact
+state files. The one exception is a list of your factory projects' folders, kept on your machine in
+`~/.local/state/software-factory/projects`. The docs can include personal data you give the CMO about people to contact
 (`docs/marketing/first-users.md`: a name or segment and where to reach them) and drafts addressed to
 them. The agents are told to keep only what's needed to reach someone, and never to read, print or
 commit secrets. You control that data: edit or delete it like any file in your repo.

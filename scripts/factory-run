@@ -3,12 +3,13 @@
 # is unblocked work, so the factory keeps building without anyone typing /clear or restarting. The
 # interactive CTO starts it detached and hears from it through factory-watch.
 #
-# Usage: factory-run [-C dir] [-M model] [-n max-cycles] [-w minutes] [--dry-run]
+# Usage: factory-run [-C dir] [-M model] [-n max-cycles] [-w minutes] [--dry-run | --stop-after-cycle]
 #   -C dir       project (default: current directory)
 #   -M model     model override for the CTO (default: the agent's, Opus)
 #   -n cycles    stop after this many cycles (default: 20)
 #   -w minutes   watch: when there's no work, check again every N minutes instead of stopping
 #   --dry-run    print what counts as work right now, and exit
+#   --stop-after-cycle  ask the runs going in this project to stop once the current cycle ends
 #
 # Each cycle is one fresh session: the CTO takes the current frontier (unblocked issues, open PRs),
 # builds it with engineers in parallel, reviews, merges, updates its state file, and exits. Context
@@ -16,7 +17,7 @@
 # become `ceo-decision` issues; the CTO carries on with everything else.
 #
 # Stops when: there's no work (unless -w), a usage limit is hit, two cycles in a row merge nothing,
-# a cycle fails, or the cycle cap is reached. Log: .claude/factory-run.log (gitignored folder).
+# a cycle fails, the cycle cap is reached, or --stop-after-cycle asked for it. Log: .claude/factory-run.log (gitignored folder).
 set -uo pipefail
 
 # Keep the machine awake for the whole run: caffeinate on macOS, systemd-inhibit on Linux when it's
@@ -29,7 +30,7 @@ if [ -z "${FACTORY_AWAKE:-}" ]; then
   fi
 fi
 
-dir="$PWD"; model=""; max=20; watch=0; dry=0
+dir="$PWD"; model=""; max=20; watch=0; dry=0; ask_stop=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -C) dir="$2"; shift 2 ;;
@@ -37,16 +38,32 @@ while [ $# -gt 0 ]; do
     -n) max="$2"; shift 2 ;;
     -w) watch="$2"; shift 2 ;;
     --dry-run) dry=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --stop-after-cycle) ask_stop=1; shift ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "factory-run: unknown option $1"; exit 2 ;;
   esac
 done
 cd "$dir" || exit 1
+log=".claude/factory-run.log"; lock=".claude/factory-run.lock"
+state=".claude/factory-run.state"; stop=".claude/factory-run.stop"
+running() { [ -f "$lock" ] && ps -p "$(cat "$lock")" -o command= 2>/dev/null | grep -q factory-run; }
+
+if [ "$ask_stop" = 1 ]; then
+  running || { echo "factory-run: no runs going here"; exit 0; }
+  # Runs started by a version before 0.20.0 have no state file and wouldn't see the request.
+  if ! grep -qx "pid=$(cat "$lock")" "$state" 2>/dev/null; then
+    echo "factory-run: these runs were started by an older version, which can't be asked. Once no cycle is going (see factory-status), end process $(cat "$lock")."; exit 1
+  fi
+  : > "$stop"
+  if grep -qx phase=cycle "$state"; then
+    echo "The runs stop when cycle $(sed -n 's/^cycle=//p' "$state") ends. It finishes the work it has first."
+  else echo "No cycle is going: the runs stop within a few seconds."; fi
+  exit 0
+fi
+
 for c in claude gh jq; do command -v "$c" >/dev/null || { echo "factory-run: $c not on PATH"; exit 1; }; done
 repo="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)" || { echo "factory-run: no GitHub repo here"; exit 1; }
 mkdir -p .claude
-log=".claude/factory-run.log"
-lock=".claude/factory-run.lock"
 
 say() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$*" | tee -a "$log"; }
 
@@ -96,10 +113,25 @@ if [ "$dry" = 1 ]; then
   echo "$repo: $p open PR(s), $i unblocked buildable issue(s)${left:+, unfinished branches: ${left% }}"; exit 0
 fi
 
-if [ -f "$lock" ] && ps -p "$(cat "$lock")" -o command= 2>/dev/null | grep -q factory-run; then
+if running; then
   echo "factory-run: already running here (pid $(cat "$lock"))"; exit 1
 fi
-echo $$ > "$lock"; trap 'rm -f "$lock"' EXIT
+rm -f "$stop"; echo $$ > "$lock"; trap 'rm -f "$lock" "$state" "$stop"' EXIT
+
+# factory-status lists the projects registered here.
+registry="${FACTORY_HOME:-${XDG_STATE_HOME:-$HOME/.local/state}/software-factory}"
+mkdir -p "$registry" 2>/dev/null && { grep -qxF -- "$(pwd -P)" "$registry/projects" 2>/dev/null || pwd -P >> "$registry/projects"; }
+
+# What the runs are doing now, for factory-status: phase (cycle or waiting), since when, which session.
+now() { # phase [session]
+  printf 'pid=%s\nphase=%s\ncycle=%s\nsince=%s\nsession=%s\n' "$$" "$1" "$cycle" "$(date +%s)" "${2:-}" > "$state.tmp" && mv "$state.tmp" "$state"
+}
+# Wait until the next check, or until someone asks the runs to stop.
+nap() {
+  now waiting
+  local end=$(($(date +%s) + watch * 60))
+  while [ "$(date +%s)" -lt "$end" ] && [ ! -f "$stop" ]; do sleep 5; done
+}
 
 # A grant that lets the CTO merge also lets the merge command through the permission check: a build run
 # has no CEO message asking for the merge, so the check can't see the grant otherwise. The grant's text
@@ -108,15 +140,16 @@ merge_ok=0
 grep -qiE 'CTO (may merge|merges (every|any))' CLAUDE.md 2>/dev/null && merge_ok=1
 
 PROMPT='Build run. No CEO is in this chat and nobody will answer: follow "Build runs" in your instructions. Start from docs/company/state/cto.md.'
-idle=0; cycle=0
+idle=0; cycle=0; now waiting
 w=""; [ "$watch" != 0 ] && w=", watch every ${watch}m"
 say "start: $repo, max $max cycles$w$([ "$merge_ok" = 1 ] && echo ", merges allowed by the CEO's grant")"
 while [ "$cycle" -lt "$max" ]; do
+  if [ -f "$stop" ]; then say "asked to stop after the cycle: stopping"; break; fi
   git pull --ff-only -q 2>/dev/null
   read -r p i <<<"$(frontier)"
   left="$(unfinished)"; left="${left% }"
   if [ "$p" = 0 ] && [ "$i" = 0 ] && [ -z "$left" ]; then
-    if [ "$watch" != 0 ]; then say "no unblocked work; checking again in ${watch}m"; sleep $((watch * 60)); continue; fi
+    if [ "$watch" != 0 ]; then say "no unblocked work; checking again in ${watch}m"; nap; continue; fi
     say "no unblocked work: stopping"; break
   fi
   cycle=$((cycle + 1))
@@ -126,6 +159,10 @@ while [ "$cycle" -lt "$max" ]; do
   args=(-p --agent software-factory:cto --effort high --permission-mode auto --output-format json)
   [ -n "$model" ] && args+=(--model "$model")
   [ "$merge_ok" = 1 ] && args+=(--allowedTools 'Bash(gh pr merge:*)')
+  # A known session id lets factory-status read what this cycle's engineers are on.
+  id="$( (uuidgen || cat /proc/sys/kernel/random/uuid) 2>/dev/null | tr 'A-Z' 'a-z')"
+  [ -n "$id" ] && args+=(--session-id "$id")
+  now cycle "$id"
   # `--` ends the options: --allowedTools takes several values and would read the prompt as one.
   out="$(claude "${args[@]}" -- "$prompt" < /dev/null 2>&1)"; rc=$?
   result="$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)"
@@ -145,7 +182,7 @@ while [ "$cycle" -lt "$max" ]; do
   # An empty cycle (nothing merged or rejected, next=idle) had no real work: with -w, wait and look again
   # instead of counting it towards the stop.
   if [ "$watch" != 0 ] && [ "${merged:-0}" = 0 ] && [ "${rejected:-0}" = 0 ] && grep -q 'next=idle' <<<"$line"; then
-    say "empty cycle; checking again in ${watch}m"; sleep $((watch * 60)); continue
+    say "empty cycle; checking again in ${watch}m"; nap; continue
   fi
   if [ "${merged:-0}" = 0 ]; then idle=$((idle + 1)); else idle=0; fi
   if [ "$idle" -ge 2 ]; then say "two cycles without a merge: stopping so you can look (see ceo-decision issues)"; break; fi

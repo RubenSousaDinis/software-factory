@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""factory-status: what the factory is doing on this machine, across all your projects, and whether
+it's safe to restart. Costs no tokens: it reads local files and asks GitHub through `gh`.
+
+Usage: factory-status [project-dir ...]
+  project-dir   add this project to the list (factory-up and factory-run add theirs when they start)
+
+For each project: whether its build runs are working, waiting for work or stopped; what each engineer
+is on and for how long; what waits for you; and work that exists only on this machine. The last line
+says whether you can restart now.
+"""
+import concurrent.futures, datetime, glob, json, os, re, subprocess, sys, time
+
+NOW = time.time()
+
+
+def sh(*cmd, cwd=None):
+    """stdout, or None if the command failed."""
+    try:
+        r = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           stdin=subprocess.DEVNULL, universal_newlines=True, timeout=30)
+        return r.stdout if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def ago(since):
+    m = max(0, int(NOW - since) // 60)
+    if m < 60: return f"{m} min"
+    if m < 48 * 60: return f"{m // 60} h {m % 60} min"
+    return f"{m // 1440} days"
+
+
+def read(path):
+    try:
+        with open(path, errors="ignore") as f: return f.read()
+    except OSError: return ""
+
+
+def short(items, n=5):
+    items = [i if len(i) <= 70 else i[:67].rstrip() + "..." for i in items]
+    return "; ".join(items[:n]) + (f"; {len(items) - n} more" if len(items) > n else "")
+
+
+def plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def registry():
+    home = os.environ.get("FACTORY_HOME") or os.path.join(
+        os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "software-factory")
+    path = os.path.join(home, "projects")
+    known = [p for p in read(path).splitlines() if p]
+    for a in sys.argv[1:]:
+        d = os.path.realpath(a)
+        if not os.path.isdir(d): sys.exit(f"factory-status: no folder {a}")
+        if d not in known:
+            os.makedirs(home, exist_ok=True)
+            with open(path, "a") as f: f.write(d + "\n")
+            known.append(d)
+    return [p for p in known if os.path.isdir(p)]
+
+
+def runs(d):
+    """(state, text, session): state is working, waiting or stopped."""
+    pid = read(f"{d}/.claude/factory-run.lock").strip()
+    alive = pid.isdigit() and "factory-run" in (sh("ps", "-p", pid, "-o", "command=") or "")
+    log = [l for l in read(f"{d}/.claude/factory-run.log").splitlines() if re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d ", l)]
+    last = log[-1] if log else ""
+    if not alive:
+        if not last: return "stopped", "never started", ""
+        why = next((l for l in reversed(log[-3:]) if "stopping" in l), "")
+        if why: return "stopped", f"stopped {why[:16]}: {why[17:].replace(': stopping', '', 1).replace(' Last output:', '')[:200]}", ""
+        if "stop after" in last: return "stopped", f"stopped {last[:16]}", ""
+        return "stopped", f"ended without saying why (killed, or the machine restarted); last sign of life {last[:16]}", ""
+    st = dict(l.split("=", 1) for l in read(f"{d}/.claude/factory-run.state").splitlines() if "=" in l)
+    if st.get("pid") != pid: st = {}  # left by another run, or started by a version without a state file
+    ending = "; stops after this cycle" if os.path.exists(f"{d}/.claude/factory-run.stop") else ""
+    if st:
+        since = float(st["since"])
+        if st["phase"] == "cycle": return "working", f"working: cycle {st['cycle']}, for {ago(since)}{ending}", st.get("session", "")
+        return "waiting", f"waiting for work, last checked {ago(since)} ago{ending}", ""
+    m = re.search(r" cycle (\d+): ", last)
+    if m:
+        since = datetime.datetime.strptime(last[:16], "%Y-%m-%d %H:%M").timestamp()
+        return "working", f"working: cycle {m.group(1)}, for {ago(since)}", ""
+    return "waiting", f"waiting for work, last checked {last[11:16]}", ""
+
+
+def epoch(stamp):
+    return datetime.datetime.strptime(stamp[:19] + "+0000", "%Y-%m-%dT%H:%M:%S%z").timestamp()
+
+
+def engineers(session):
+    """The agents a running cycle has working, from their own transcripts. One is done when the last
+    thing it did was hand its report back; a rejected PR's engineer is woken in the same transcript."""
+    out = []
+    for f in glob.glob(os.path.expanduser(f"~/.claude/projects/*/{session}/subagents/agent-*.jsonl")) if session else []:
+        try: meta = json.loads(read(f[:-6] + ".meta.json"))
+        except ValueError: meta = {}
+        if meta.get("spawnDepth", 1) != 1: continue
+        since, done, again = None, False, False
+        for line in read(f).splitlines():
+            try: e = json.loads(line)
+            except ValueError: continue
+            m = e.get("message") or {}
+            content = m.get("content")
+            if since is None and e.get("timestamp"): since = epoch(e["timestamp"])
+            if e.get("type") == "assistant":
+                tools = [b.get("name") for b in content if b.get("type") == "tool_use"] if isinstance(content, list) else []
+                done = "SubagentHandback" in tools or m.get("stop_reason") in ("end_turn", "stop_sequence")
+            elif isinstance(content, str) and content.startswith("The coordinator sent a message"):
+                since, done, again = epoch(e["timestamp"]), False, True
+        if since and not done:
+            who = (meta.get("agentType") or "agent").split(":")[-1].replace("general-purpose", "reviewer")
+            out.append(f"{who}: {meta.get('description') or 'no description'} ({'rework, ' if again else ''}{ago(since)})")
+    return out
+
+
+def only_here(d):
+    """Uncommitted files, and commits GitHub doesn't have, in every worktree."""
+    dirty, local = [], []
+    for w in re.findall(r"^worktree (.*)$", sh("git", "worktree", "list", "--porcelain", cwd=d) or "", re.M):
+        if not os.path.isdir(w): continue
+        name = "main checkout" if os.path.realpath(w) == os.path.realpath(d) else os.path.basename(w)
+        n = len((sh("git", "status", "--porcelain", cwd=w) or "").splitlines())
+        if n: dirty.append(f"{name} ({plural(n, 'file')})")
+        if (sh("git", "rev-list", "--count", "HEAD", "--not", "--remotes", cwd=w) or "0").strip() == "0": continue
+        # Merged branches are gone from the remotes, but GitHub still has their commits.
+        sha = (sh("git", "rev-parse", "HEAD", cwd=w) or "").strip()
+        if sh("gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}", "--jq", ".sha", cwd=d) is None: local.append(name)
+    return dirty, local
+
+
+def look(d):
+    with concurrent.futures.ThreadPoolExecutor() as ex:
+        r = ex.submit(runs, d)
+        o = ex.submit(only_here, d)
+        issues = ex.submit(sh, "gh", "issue", "list", "--state", "open", "--limit", "200", "--json", "number,title,labels", cwd=d)
+        prs = ex.submit(sh, "gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "number,title", cwd=d)
+        (state, text, session), (dirty, local) = r.result(), o.result()
+        issues, prs = issues.result(), prs.result()
+    out = [f"{os.path.basename(d)}: {text}"]
+    team = engineers(session)
+    out += [f"  {t}" for t in team]
+    if issues is None or prs is None: out.append("  GitHub: couldn't check")
+    else:
+        issues = [(i["number"], i["title"], {l["name"] for l in i["labels"]}) for i in json.loads(issues)]
+        out += [f"  waits for you: #{n} {t}" for n, t, l in issues if "ceo-decision" in l]
+        busy = [f"#{n} {t}" for n, t, l in issues if "in-progress" in l]
+        if busy: out.append("  in progress: " + short(busy))
+        prs = [f"#{p['number']} {p['title']}" for p in json.loads(prs)]
+        if prs: out.append("  open PRs: " + short(prs))
+    if dirty: out.append("  not committed: " + ", ".join(dirty))
+    if local: out.append("  committed but not on GitHub: " + ", ".join(local))
+    return os.path.basename(d), state, len(team), out
+
+
+def main():
+    if any(a in ("-h", "--help") for a in sys.argv[1:]): print(__doc__); return
+    dirs = registry()
+    if not dirs: sys.exit("factory-status: no projects yet. Add one: factory-status path/to/project")
+    with concurrent.futures.ThreadPoolExecutor() as ex: seen = list(ex.map(look, dirs))
+    for _, _, _, out in seen: print("\n".join(out) + "\n")
+    leaders = set(re.findall(r"--agent software-factory:c[pmt]o .*?--remote-control (.+? C[PMT]O)\b", sh("ps", "-axo", "command=") or ""))
+    if leaders: print("Leader chats open: " + ", ".join(sorted(leaders)) + "\n")
+    working = [(n, t) for n, s, t, _ in seen if s == "working"]
+    waiting = [n for n, s, _, _ in seen if s == "waiting"]
+    if working:
+        print("Safe to restart: no, because " + ", ".join(
+            n + (f" is mid-cycle with {plural(t, 'agent')} working" if t else " is mid-cycle") for n, t in working)
+            + ". A restart loses what they haven't committed. To stop safely: factory-run --stop-after-cycle -C <project>")
+    else:
+        tail = f" Start the runs again afterwards: {', '.join(waiting)}." if waiting else ""
+        chats = " A leader chat that's answering right now would be cut off." if leaders else ""
+        print("Safe to restart: yes, because no build run is mid-cycle. Files and commits on disk survive a restart." + chats + tail)
+
+
+main()

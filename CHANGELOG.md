@@ -6,6 +6,14 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- `factory-status`: for every project on the machine, whether its build runs are working, waiting or
+  stopped, what each engineer is on and for how long, what waits for the CEO, work that isn't on GitHub,
+  and whether it's safe to restart. The CTO answers "what's running?" from it (#6).
+- `factory-run --stop-after-cycle` lets the current cycle finish and then stops the runs; while they're
+  waiting for work it stops them within seconds. Runs started by an older version can't be asked (#6).
+- Update the scripts and link the new one: `ln -s <repo>/scripts/factory-status ~/.local/bin/`. Then
+  restart the CTO (`factory-up -r cto`) so it knows the commands.
+
 ## 0.19.1 (2026-12-29)
 
 - A usage limit is logged as one, with the time it resets, instead of as a failed cycle, and a finished

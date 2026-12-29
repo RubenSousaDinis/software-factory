@@ -225,7 +225,9 @@ Runs are already going if .claude/factory-run.lock holds the pid of a live facto
 (check: ps -p <pid> -o command= | grep -q factory-run).
 Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 &   (work exists if factory-run --dry-run reports any)
 Watch: run factory-watch as a background Bash task with timeout 7200000; start it again after each wake.
-Stop runs only if I agree: kill the pid in the lock file.
+If I ask what's running or whether I can restart the machine: run factory-status and answer from it.
+Stop runs only if I agree: factory-run --stop-after-cycle lets the current cycle finish its work;
+only if I can't wait, kill the pid in the lock file.
 ```
 
 ```mermaid
@@ -252,7 +254,13 @@ sequenceDiagram
 ```bash
 factory-run --dry-run   # what counts as work right now
 factory-run -w 15       # the same runs, without the chat CTO (e.g. on a server)
+factory-run --stop-after-cycle   # let the current cycle finish, then stop
+factory-status          # every project on this machine: what's running, what waits for you, safe to restart?
 ```
+
+`factory-status` lists the projects that `factory-up` or `factory-run` has started, and
+`factory-status path/to/project` adds one. From your phone, ask any CTO "what's running?" and it
+answers from the same command.
 
 ## Talk to the leaders from your phone
 
@@ -264,7 +272,7 @@ terminal it opens Terminal windows. `-t iterm|iterm-project|iterm-tabs|terminal|
 Open the Claude app → Code (or claude.ai/code) and pick "<project> CPO", "CTO" or "CMO".
 
 ```bash
-ln -s ~/path/to/software-factory/scripts/factory-{new,up,run,watch,usage} ~/.local/bin/   # once
+ln -s ~/path/to/software-factory/scripts/factory-{new,up,run,watch,usage,status} ~/.local/bin/   # once
 factory-up                 # all three leaders
 factory-up -m auto cto     # just the CTO, in auto permission mode
 factory-up -M fable cto    # one session on another model (agents default to Opus)
@@ -294,14 +302,15 @@ Read this before you start it on a repo you care about.
   keep production keys out of the machine's environment.
 - **They spend your Claude usage.** Runs stop at a usage limit, after two batches with nothing merged,
   or after 20 cycles. `factory-usage` shows where the tokens went.
-- **Nothing is sent anywhere else.** `factory-usage` reads local transcripts only; `/factory-feedback`
+- **Nothing is sent anywhere else.** `factory-usage` and `factory-status` read local transcripts only; `/factory-feedback`
   files an issue here only after you say yes to the draft.
 
 ## Data it reads, stores and sends
 
-- **Stored in your repo only:** product, marketing and company docs, including the CMO's list of people
+- **Stored in your repo:** product, marketing and company docs, including the CMO's list of people
   to contact (`docs/marketing/first-users.md`: names, and links or emails you give it) and drafts
-  addressed to them. The factory has no server and keeps nothing anywhere else.
+  addressed to them. The factory has no server. The one thing kept outside your repo is a list of project
+  folders on your own machine, for `factory-status` (`~/.local/state/software-factory/projects`).
 - **Sent to GitHub** with your `gh` login: issues, PRs, comments and labels in your project's repo.
 - **Sent to websites:** research fetches public pages and runs web searches.
 - **Sent to this repo:** `/factory-feedback` files an issue here only after you approve the draft, with

@@ -201,7 +201,13 @@ however long the project runs, so it never needs a `/clear`.
   the run reads it when the engineers working now report back, which can take an hour or two, and
   offer to stop the runs if it can't wait that long. An answer to one of your questions goes as a comment on that `ceo-decision`
   issue ("CEO answer: ..."), and remove the `ceo-decision` label from any PR that issue is about, so
-  the runs see it as work again; the run applies the answer and closes the issue. Stop the runs only if the CEO agrees, by ending the process the runs' lock file names.
+  the runs see it as work again; the run applies the answer and closes the issue. Stop the runs only if the CEO agrees.
+- **"What's running? Can I restart?"** Run the status command from the start-up message and answer from
+  its output: what's working and for how long, what waits for the CEO, and its verdict on restarting.
+  Don't look through processes and logs yourself. To stop safely, use the command that stops the runs
+  after the current cycle. A cycle can take hours, so if the CEO wants it sooner, also open a
+  `ceo-directive`: finish the open PRs, brief nothing new. End the process the runs' lock file names
+  only if the CEO can't wait; engineers then lose what they haven't committed.
 - **Ask freely.** A question blocks only the step it's about: the runs carry on with the rest.
 
 ## Talking to the CEO

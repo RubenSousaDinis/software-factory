@@ -133,6 +133,10 @@ APPLESCRIPT
 command -v claude >/dev/null || { echo "factory-up: claude not on PATH"; exit 1; }
 dir="$(cd "$dir" && pwd)"
 project="$(basename "$dir")"
+# factory-status lists the projects registered here.
+registry="${FACTORY_HOME:-${XDG_STATE_HOME:-$HOME/.local/state}/software-factory}"
+real="$(cd "$dir" && pwd -P)"
+mkdir -p "$registry" 2>/dev/null && { grep -qxF -- "$real" "$registry/projects" 2>/dev/null || echo "$real" >> "$registry/projects"; } || true
 session="factory-${project//[.:]/-}"   # tmux session names can't hold . or :
 
 # A command prefix that keeps the machine awake while a leader runs, if this machine has one.
@@ -175,7 +179,7 @@ for r in "${roles[@]}"; do
 done
 
 # The plugin's text names no commands, so the CTO gets them here, with the request to start the runs.
-RUN_COMMANDS="Runs are already going if .claude/factory-run.lock holds the pid of a live factory-run (check: ps -p <pid> -o command= | grep -q factory-run). Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 & ; there's work if factory-run --dry-run reports any. Watch: run factory-watch as a background Bash task with timeout 7200000, and start it again after each wake. Stop runs only if I agree: kill the pid in the lock file."
+RUN_COMMANDS="Runs are already going if .claude/factory-run.lock holds the pid of a live factory-run (check: ps -p <pid> -o command= | grep -q factory-run). Start runs, detached: nohup factory-run -w 15 >/dev/null 2>&1 & ; there's work if factory-run --dry-run reports any. Watch: run factory-watch as a background Bash task with timeout 7200000, and start it again after each wake. If I ask what's running or whether I can restart the machine: run factory-status and answer from it. Stop runs only if I agree: factory-run --stop-after-cycle lets the current cycle finish its work; only if I can't wait, kill the pid in the lock file."
 
 here_cmd=""; last_pane=""
 for r in "${roles[@]}"; do
