@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.19.1 (2026-12-29)
+
 - A usage limit is logged as one, with the time it resets, instead of as a failed cycle, and a finished
   cycle whose report mentions a rate limit no longer stops the runs (#7).
 - `factory-run` no longer hands back branches whose PR was already merged or closed as unfinished (#8).
