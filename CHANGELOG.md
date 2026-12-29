@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.21.0 (2026-12-29)
+
 - `/factory-status` in any leader's chat (CPO, CTO or CMO) says what's running in all your projects, what
   waits for you, and whether you can restart the machine. `factory-up` lets the leaders run that one
   read-only command without a permission prompt.
