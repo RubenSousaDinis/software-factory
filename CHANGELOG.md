@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.20.0 (2026-12-29)
+
 - `factory-status`: for every project on the machine, whether its build runs are working, waiting or
   stopped, what each engineer is on and for how long, what waits for the CEO, work that isn't on GitHub,
   and whether it's safe to restart. The CTO answers "what's running?" from it (#6).
