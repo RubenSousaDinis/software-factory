@@ -9,7 +9,8 @@ slices, test-first, two-axis code review.
   your main session at high effort.
 - **Agents:** `cpo`, `cto`, `cmo` (main sessions you talk to); `designer`, `frontend-engineer`,
   `backend-engineer`, `ai-engineer` (subagents the leaders brief).
-- **Skills:** `/factory-init` sets up the repo; `/factory-feedback` drafts an issue about the factory.
+- **Skills:** `/factory-init` sets up the repo; `/factory-status` says what's running on your machine and
+  whether you can restart it (needs the helper scripts); `/factory-feedback` drafts an issue about the factory.
 - **Needs:** the GitHub CLI signed in. Recommended: Matt Pocock's skills plugin.
 
 The optional helper scripts (start the leaders with Remote Control, non-stop build runs, token usage)

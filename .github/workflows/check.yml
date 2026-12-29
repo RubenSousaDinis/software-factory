@@ -29,7 +29,7 @@ jobs:
       - name: Plugin text has no commands (the plugin directory refuses them)
         run: |
           set -e
-          if grep -rnE 'CLAUDE\.md|AGENTS\.md|`(git|gh|claude|nohup|ps|kill|npm|npx|pnpm|brew|pip|grep)\b[^`]*`|(^|[^a-z0-9-])--[a-z][a-z-]+|\$[A-Z_{][A-Za-z_}]*|\.env|run_in_background|isolation:|effort: "|settings\.json|\.mcp\.json|/plugin install|factory-(run|watch|up|usage|status)|\bgh\b' plugin/agents plugin/skills plugin/README.md; then
+          if grep -rnE 'CLAUDE\.md|AGENTS\.md|`(git|gh|claude|nohup|ps|kill|npm|npx|pnpm|brew|pip|grep)\b[^`]*`|(^|[^a-z0-9-])--[a-z][a-z-]+|\$[A-Z_{][A-Za-z_}]*|\.env|run_in_background|isolation:|effort: "|settings\.json|\.mcp\.json|/plugin install|factory-(run|watch|up|usage)|\bgh\b' plugin/agents plugin/skills plugin/README.md; then
             echo "Describe these in words; commands belong in scripts/ or the top-level README."; exit 1
           fi
       - name: Scripts parse

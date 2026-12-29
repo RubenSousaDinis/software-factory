@@ -199,6 +199,7 @@ in "Needs you", at the right moment.
 | `/wayfinder` | CPO or CTO | An effort too big and foggy for one plan |
 | `/improve-codebase-architecture` | CTO | Every few milestones |
 | `/to-questionnaire` | any leader | When the answer sits with a user or an expert |
+| `/factory-status` | any leader | What's running in all your projects, what waits for you, and whether you can restart the machine |
 | `/factory-feedback` | any leader | When the factory itself got in the way (see below) |
 
 ## The CTO keeps building
@@ -259,8 +260,8 @@ factory-status          # every project on this machine: what's running, what wa
 ```
 
 `factory-status` lists the projects that `factory-up` or `factory-run` has started, and
-`factory-status path/to/project` adds one. From your phone, ask any CTO "what's running?" and it
-answers from the same command.
+`factory-status path/to/project` adds one. From your phone, type `/factory-status` in any
+leader's chat, or ask "what's running?".
 
 ## Talk to the leaders from your phone
 
