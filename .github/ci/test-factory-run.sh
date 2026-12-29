@@ -26,7 +26,7 @@ echo x >> "$T/claude-calls"
 [ -f "$T/claude-hook" ] && . "$T/claude-hook"
 cat "$T/claude-out"; exit "$(cat "$T/claude-rc")"
 STUB
-chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
+chmod +x "$tmp/bin/gh" "$tmp/bin/claude"; export PATH="$tmp/bin:$PATH"
 run="$root/scripts/factory-run"
 fail() { echo "FAIL: $*"; cat "$tmp/p/.claude/factory-run.log" 2>/dev/null; exit 1; }
 work='[{"number":1,"labels":[{"name":"ready-for-build"}]}]'
