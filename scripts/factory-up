@@ -208,6 +208,13 @@ for r in "${roles[@]}"; do
       tmux new-session -d -s "$session" -n "$r" "$tcmd"
     fi
   else
+    # A new pane's shell isn't reading yet when this is typed, and macOS cuts such a line at 1024
+    # characters. So the command goes in a file and only a short line that runs it is typed.
+    if ! { [ "$how" = iterm ] && [ -z "$here_cmd" ]; }; then
+      launch="$registry/start/$session-$r.sh"
+      mkdir -p "$registry/start"; printf '%s\n' "$cmd" > "$launch"
+      cmd="bash $(printf %q "$launch")"
+    fi
     # Escape for an AppleScript string literal. The leading space is eaten by any one-key prompt the new
     # shell shows first (oh-my-zsh's "update? [Y/n]"), instead of the first letter of `cd`.
     as=" ${cmd//\\/\\\\}"; as="${as//\"/\\\"}"
