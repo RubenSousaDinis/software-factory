@@ -50,17 +50,23 @@ lock=".claude/factory-run.lock"
 
 say() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$*" | tee -a "$log"; }
 
-# Branches an interrupted run left: the tip is an engineer's `wip:` commit and no open PR uses it.
+# Branches an interrupted run left: the tip is an engineer's `wip:` commit, no open PR uses it, and no
+# PR from it was merged or closed after that commit (a merged branch nobody deleted isn't unfinished).
 unfinished() {
-  git fetch -q origin 2>/dev/null
-  local open b ref
+  git fetch -q --prune origin 2>/dev/null
+  local open b ref tip closed
   open="$(gh pr list --state open --json headRefName -q '.[].headRefName' 2>/dev/null)"
   git for-each-ref --format='%(refname:short)' refs/heads refs/remotes/origin | sed 's#^origin/##' | sort -u |
   while read -r b; do
     case "$b" in main|HEAD|origin) continue ;; esac
     grep -qxF -- "$b" <<<"$open" && continue
     ref="$b"; git rev-parse -q --verify "refs/heads/$b" >/dev/null || ref="origin/$b"
-    git log -1 --format=%s "$ref" 2>/dev/null | grep -q '^wip:' && printf '%s ' "$b"
+    git log -1 --format=%s "$ref" 2>/dev/null | grep -q '^wip:' || continue
+    tip="$(git log -1 --format=%ct "$ref")"
+    closed="$(gh pr list --state all --head "$b" --json closedAt \
+      --jq '[.[].closedAt | select(. != null) | fromdateiso8601] | max // 0' 2>/dev/null </dev/null)"
+    [ "${closed:-0}" -ge "$tip" ] && continue
+    printf '%s ' "$b"
   done
 }
 
@@ -126,10 +132,12 @@ while [ "$cycle" -lt "$max" ]; do
   turns="$(printf '%s' "$out" | jq -r '.num_turns // "?"' 2>/dev/null)"
   line="$(printf '%s\n' "$result" | grep -E '^CYCLE:' | tail -1)"
   say "cycle $cycle done: ${line:-no CYCLE line} (turns $turns, exit $rc)"
-  if printf '%s' "$out$result" | grep -qiE 'usage limit|rate limit|limit reached|out of (extra )?usage'; then
-    say "usage limit reached: stopping. Re-run factory-run after the reset."; break
-  fi
   if [ "$rc" != 0 ] || [ -z "$result" ]; then
+    # Only a failed cycle can have hit the limit: a finished one may just mention limits in its report.
+    # Claude Code's words, e.g. "You've hit your 5-hour limit · resets 4:40pm (Europe/Lisbon)".
+    if printf '%s' "${result:-$out}" | grep -qiE "hit your .*limit|usage limit|limit reached|out of (extra )?usage"; then
+      say "usage limit reached: stopping. Start the runs again after the reset. $(printf '%s' "${result:-$out}" | tail -1 | cut -c1-200)"; break
+    fi
     say "cycle failed: stopping. Last output:"; printf '%s\n' "$out" | tail -5 | tee -a "$log"; break
   fi
   merged="$(printf '%s' "$line" | sed -n 's/.*merged=\([0-9]*\).*/\1/p')"

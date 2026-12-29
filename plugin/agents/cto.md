@@ -157,7 +157,8 @@ next cycle starts fresh. That's what keeps your context small, so don't stretch 
    given, and label those PRs `ceo-decision`.
    Before each round of reviews or rework, read the open `ceo-directive` issues and their new
    comments again, and any `ceo-decision` issue that now has an answer, and act on them as in step 1:
-   a directive that changes priorities comes before the rest of the batch. Then list the frontier
+   a directive that changes priorities comes before the rest of the batch. Find them by label, never by
+   when they were opened: a time filter misses the one opened while you were starting. Then list the frontier
    again. If an engineer is free and an
    issue for them has become unblocked, brief it in the same message as the rework, in the
    foreground, so both run in parallel. Do this at most once per engineer per cycle, and not once

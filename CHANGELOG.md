@@ -6,6 +6,12 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+- A usage limit is logged as one, with the time it resets, instead of as a failed cycle, and a finished
+  cycle whose report mentions a rate limit no longer stops the runs (#7).
+- `factory-run` no longer hands back branches whose PR was already merged or closed as unfinished (#8).
+- Build runs look for new CEO directives by label, never by time: a run missed one that was opened
+  while it was starting (#5).
+
 ## 0.19.0 (2026-12-24)
 
 - `factory-up -t iterm-project`: one iTerm tab per project with a pane per leader. Panes are tagged, so
