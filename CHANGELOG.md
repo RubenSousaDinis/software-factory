@@ -6,6 +6,8 @@ patch fixes something without changing the workflow.
 
 ## Unreleased
 
+## 0.20.1 (2026-12-29)
+
 - Fix: on macOS, 0.20.0's `factory-up` left the CTO's pane stuck on a half-typed command: its opening
   message had grown past the 1024 characters a starting terminal accepts. The command is now in a file
   and only a short line is typed.
